@@ -3,7 +3,13 @@ import './globals.css'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://sivaneshakumar.vercel.app'
+function siteUrl() {
+  let u = (process.env.NEXT_PUBLIC_SITE_URL || '').trim().replace(/\/+$/, '')
+  if (!u) return 'https://sivaneshakumar.vercel.app'
+  if (!/^https?:\/\//i.test(u)) u = `https://${u}`
+  try { return new URL(u).origin } catch { return 'https://sivaneshakumar.vercel.app' }
+}
+const SITE_URL = siteUrl()
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
