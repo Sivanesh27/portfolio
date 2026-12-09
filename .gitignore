@@ -98,3 +98,9 @@ credentials.json
 *.pem
 *.key
 .credentials
+
+.env
+.env.*
+!.env.example
+backend/node_modules/
+
