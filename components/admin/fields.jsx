@@ -6,13 +6,13 @@ import { api, fileUrl } from '@/lib/api'
 import { PALETTE, hslToHex, hexToHue } from '@/lib/theme'
 
 export const inputCls =
-  'w-full bg-white/[0.04] border border-white/10 rounded-xl px-3.5 py-2.5 text-[16px] sm:text-sm text-white placeholder:text-white/30 outline-none focus:border-cyan-300/60 focus:bg-white/[0.06] transition'
+  'w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-[16px] sm:text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-indigo-400 focus:bg-white transition'
 
 export function Label({ children, hint }) {
   return (
     <div className="mb-1.5 flex items-baseline justify-between gap-2">
-      <span className="text-xs font-semibold text-white/70">{children}</span>
-      {hint && <span className="text-[11px] text-white/35 text-right">{hint}</span>}
+      <span className="text-xs font-semibold text-slate-600">{children}</span>
+      {hint && <span className="text-[11px] text-slate-400 text-right">{hint}</span>}
     </div>
   )
 }
@@ -58,9 +58,9 @@ export function TagsField({ value, onChange, placeholder = 'Type and press Enter
   return (
     <div className={`${inputCls} flex flex-wrap gap-1.5 items-center py-2`}>
       {arr.map((t, i) => (
-        <span key={t + i} className="inline-flex items-center gap-1 text-xs pl-2.5 pr-1 py-1 rounded-lg bg-cyan-300/10 border border-cyan-300/20 text-cyan-100">
+        <span key={t + i} className="inline-flex items-center gap-1 text-xs pl-2.5 pr-1 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700">
           {t}
-          <button type="button" aria-label={`Remove ${t}`} onClick={() => onChange(arr.filter((_, j) => j !== i))} className="p-0.5 rounded hover:bg-white/10"><X size={12} /></button>
+          <button type="button" aria-label={`Remove ${t}`} onClick={() => onChange(arr.filter((_, j) => j !== i))} className="p-0.5 rounded hover:bg-slate-100"><X size={12} /></button>
         </span>
       ))}
       <input
@@ -80,8 +80,8 @@ export function TagsField({ value, onChange, placeholder = 'Type and press Enter
 
 export function BoolField({ value, onChange, label }) {
   return (
-    <button type="button" onClick={() => onChange(!value)} className="inline-flex items-center gap-3 text-sm text-white/80">
-      <span className={`relative w-11 h-6 rounded-full transition ${value ? 'bg-gradient-to-r from-cyan-400 to-violet-500' : 'bg-white/10'}`}>
+    <button type="button" onClick={() => onChange(!value)} className="inline-flex items-center gap-3 text-sm text-slate-700">
+      <span className={`relative w-11 h-6 rounded-full transition ${value ? 'bg-gradient-to-r from-indigo-600 to-teal-600' : 'bg-slate-200'}`}>
         <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all ${value ? 'left-[22px]' : 'left-0.5'}`} />
       </span>
       {label}
@@ -91,7 +91,7 @@ export function BoolField({ value, onChange, label }) {
 
 export function SelectField({ value, onChange, options }) {
   return (
-    <select value={value ?? ''} onChange={(e) => onChange(e.target.value)} className={`${inputCls} [&>option]:bg-[#0E1322]`}>
+    <select value={value ?? ''} onChange={(e) => onChange(e.target.value)} className={`${inputCls} [&>option]:bg-white`}>
       {options.map((o) => <option key={o} value={o}>{o}</option>)}
     </select>
   )
@@ -110,7 +110,7 @@ export function ColorField({ value, onChange, autoColor }) {
         <button
           type="button"
           onClick={() => onChange('')}
-          className={`inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border transition ${isAuto ? 'border-cyan-300/60 bg-cyan-300/10 text-cyan-100' : 'border-white/10 text-white/60 hover:text-white'}`}
+          className={`inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border transition ${isAuto ? 'border-indigo-400 bg-indigo-50 text-indigo-700' : 'border-slate-200 text-slate-500 hover:text-slate-900'}`}
         >
           <Wand2 size={13} /> Auto
           <span className="w-3.5 h-3.5 rounded-full" style={{ background: autoColor }} />
@@ -121,17 +121,17 @@ export function ColorField({ value, onChange, autoColor }) {
             type="button"
             aria-label={`Use ${c}`}
             onClick={() => onChange(c)}
-            className={`w-7 h-7 rounded-lg transition hover:scale-110 ${value?.toLowerCase() === c.toLowerCase() ? 'ring-2 ring-white ring-offset-2 ring-offset-[#0E1322]' : ''}`}
+            className={`w-7 h-7 rounded-lg transition hover:scale-110 ${value?.toLowerCase() === c.toLowerCase() ? 'ring-2 ring-indigo-600 ring-offset-2 ring-offset-white' : ''}`}
             style={{ background: c }}
           />
         ))}
-        <label className="relative w-7 h-7 rounded-lg overflow-hidden border border-white/20 cursor-pointer" title="Pick any colour">
+        <label className="relative w-7 h-7 rounded-lg overflow-hidden border border-slate-200 cursor-pointer" title="Pick any colour">
           <input type="color" value={current} onChange={(e) => onChange(e.target.value)} className="absolute -inset-2 w-12 h-12 cursor-pointer" />
         </label>
-        <span className="text-xs font-mono text-white/50">{isAuto ? 'auto' : current}</span>
+        <span className="text-xs font-mono text-slate-500">{isAuto ? 'auto' : current}</span>
       </div>
       <div>
-        <div className="text-[11px] text-white/40 mb-1">Colour scale</div>
+        <div className="text-[11px] text-slate-400 mb-1">Colour scale</div>
         <input
           type="range" min={0} max={359} value={hue}
           onChange={(e) => onChange(hslToHex(Number(e.target.value), sat, light))}
@@ -139,11 +139,11 @@ export function ColorField({ value, onChange, autoColor }) {
           style={{ background: `linear-gradient(90deg, ${Array.from({ length: 13 }, (_, i) => hslToHex(i * 30, sat, light)).join(',')})` }}
         />
         <div className="grid grid-cols-2 gap-3 mt-2">
-          <label className="text-[11px] text-white/40">Vividness
-            <input type="range" min={30} max={100} value={sat} onChange={(e) => { setSat(+e.target.value); onChange(hslToHex(hue, +e.target.value, light)) }} className="w-full accent-cyan-300" />
+          <label className="text-[11px] text-slate-400">Vividness
+            <input type="range" min={30} max={100} value={sat} onChange={(e) => { setSat(+e.target.value); onChange(hslToHex(hue, +e.target.value, light)) }} className="w-full accent-indigo-600" />
           </label>
-          <label className="text-[11px] text-white/40">Brightness
-            <input type="range" min={40} max={80} value={light} onChange={(e) => { setLight(+e.target.value); onChange(hslToHex(hue, sat, +e.target.value)) }} className="w-full accent-cyan-300" />
+          <label className="text-[11px] text-slate-400">Brightness
+            <input type="range" min={40} max={80} value={light} onChange={(e) => { setLight(+e.target.value); onChange(hslToHex(hue, sat, +e.target.value)) }} className="w-full accent-indigo-600" />
           </label>
         </div>
       </div>
@@ -162,19 +162,19 @@ export function ImageField({ value, onChange, token, round }) {
   }
   return (
     <div className="flex items-center gap-4">
-      <div className={`relative w-24 h-24 shrink-0 overflow-hidden bg-white/[0.04] border border-white/10 grid place-items-center ${round ? 'rounded-full' : 'rounded-xl'}`}>
+      <div className={`relative w-24 h-24 shrink-0 overflow-hidden bg-slate-50 border border-slate-200 grid place-items-center ${round ? 'rounded-full' : 'rounded-xl'}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {value ? <img src={fileUrl(value)} alt="" className="w-full h-full object-cover object-top" /> : <ImagePlus className="text-white/25" />}
-        {busy && <div className="absolute inset-0 bg-black/60 grid place-items-center"><Loader2 className="animate-spin" /></div>}
+        {value ? <img src={fileUrl(value)} alt="" className="w-full h-full object-cover object-top" /> : <ImagePlus className="text-slate-300" />}
+        {busy && <div className="absolute inset-0 bg-white/70 grid place-items-center"><Loader2 className="animate-spin" /></div>}
       </div>
       <div className="space-y-2">
         <input ref={ref} type="file" accept="image/*" hidden onChange={(e) => { pick(e.target.files?.[0]); e.target.value = '' }} />
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => ref.current?.click()} className="inline-flex items-center gap-1.5 text-xs px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-white"><Upload size={14} /> {value ? 'Replace' : 'Upload'}</button>
-          {value && <button type="button" onClick={() => onChange('')} className="text-xs px-3 py-2 rounded-lg text-red-300 hover:bg-red-500/10">Remove</button>}
+          <button type="button" onClick={() => ref.current?.click()} className="inline-flex items-center gap-1.5 text-xs px-3 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-900"><Upload size={14} /> {value ? 'Replace' : 'Upload'}</button>
+          {value && <button type="button" onClick={() => onChange('')} className="text-xs px-3 py-2 rounded-lg text-red-600 hover:bg-red-50">Remove</button>}
         </div>
-        <p className="text-[11px] text-white/35">JPG/PNG/WebP, up to 10 MB. The old file is deleted automatically after you save.</p>
-        {err && <p className="text-xs text-red-300">{err}</p>}
+        <p className="text-[11px] text-slate-400">JPG/PNG/WebP, up to 10 MB. The old file is deleted automatically after you save.</p>
+        {err && <p className="text-xs text-red-600">{err}</p>}
       </div>
     </div>
   )
@@ -206,26 +206,26 @@ export function ImagesField({ value, onChange, token }) {
     <div>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {arr.map((u, i) => (
-          <div key={u + i} className="group relative aspect-video rounded-xl overflow-hidden bg-white/[0.04] border border-white/10">
+          <div key={u + i} className="group relative aspect-video rounded-xl overflow-hidden bg-slate-50 border border-slate-200">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={fileUrl(u)} alt="" className="w-full h-full object-cover" />
-            {i === 0 && <span className="absolute top-1.5 left-1.5 text-[10px] px-1.5 py-0.5 rounded bg-black/60 text-white">Cover</span>}
+            {i === 0 && <span className="absolute top-1.5 left-1.5 text-[10px] px-1.5 py-0.5 rounded bg-slate-900/70 text-white">Cover</span>}
             <div className="absolute inset-x-0 bottom-0 p-1.5 flex justify-between bg-gradient-to-t from-black/80 to-transparent">
               <div className="flex gap-1">
-                <button type="button" aria-label="Move left" onClick={() => move(i, -1)} className="p-1 rounded bg-black/50 text-white"><ChevronLeft size={14} /></button>
-                <button type="button" aria-label="Move right" onClick={() => move(i, 1)} className="p-1 rounded bg-black/50 text-white"><ChevronRight size={14} /></button>
+                <button type="button" aria-label="Move left" onClick={() => move(i, -1)} className="p-1 rounded bg-white/85 shadow text-slate-900"><ChevronLeft size={14} /></button>
+                <button type="button" aria-label="Move right" onClick={() => move(i, 1)} className="p-1 rounded bg-white/85 shadow text-slate-900"><ChevronRight size={14} /></button>
               </div>
-              <button type="button" aria-label="Remove image" onClick={() => onChange(arr.filter((_, j) => j !== i))} className="p-1 rounded bg-red-500/80 text-white"><X size={14} /></button>
+              <button type="button" aria-label="Remove image" onClick={() => onChange(arr.filter((_, j) => j !== i))} className="p-1 rounded bg-red-500/80 text-slate-900"><X size={14} /></button>
             </div>
           </div>
         ))}
-        <button type="button" onClick={() => ref.current?.click()} className="aspect-video rounded-xl border border-dashed border-white/20 hover:border-cyan-300/60 text-white/50 hover:text-cyan-200 grid place-items-center text-xs transition">
+        <button type="button" onClick={() => ref.current?.click()} className="aspect-video rounded-xl border border-dashed border-slate-200 hover:border-indigo-400 text-slate-500 hover:text-indigo-700 grid place-items-center text-xs transition">
           {busy ? <span className="inline-flex items-center gap-2"><Loader2 size={16} className="animate-spin" /> Uploading {busy}…</span> : <span className="inline-flex flex-col items-center gap-1"><ImagePlus size={20} /> Add screenshots</span>}
         </button>
       </div>
       <input ref={ref} type="file" accept="image/*" multiple hidden onChange={(e) => { pick(e.target.files); e.target.value = '' }} />
-      <p className="mt-2 text-[11px] text-white/35">Optional. The first image becomes the card cover. Leave empty for an auto-generated cover.</p>
-      {err && <p className="text-xs text-red-300 mt-1">{err}</p>}
+      <p className="mt-2 text-[11px] text-slate-400">Optional. The first image becomes the card cover. Leave empty for an auto-generated cover.</p>
+      {err && <p className="text-xs text-red-600 mt-1">{err}</p>}
     </div>
   )
 }
