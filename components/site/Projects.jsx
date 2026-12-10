@@ -35,9 +35,9 @@ export default function Projects({ projects = [] }) {
               <button
                 key={c}
                 onClick={() => { setCat(c); setShowAll(false) }}
-                className={`relative px-4 py-2 rounded-full text-sm whitespace-nowrap transition ${cat === c ? 'text-[#0B0F19] font-semibold' : 'text-white/60 hover:text-white glass'}`}
+                className={`relative px-4 py-2 rounded-full text-sm whitespace-nowrap transition ${cat === c ? 'text-white font-semibold' : 'text-slate-500 hover:text-slate-900 glass'}`}
               >
-                {cat === c && <motion.span layoutId="cat-pill" className="absolute inset-0 rounded-full bg-gradient-to-r from-cyan-300 to-violet-400" />}
+                {cat === c && <motion.span layoutId="cat-pill" className="absolute inset-0 rounded-full bg-gradient-to-r from-indigo-600 to-teal-600" />}
                 <span className="relative">{c}</span>
               </button>
             ))}
@@ -64,7 +64,7 @@ export default function Projects({ projects = [] }) {
 
         {filtered.length > INITIAL && (
           <div className="mt-10 text-center">
-            <button onClick={() => setShowAll((v) => !v)} className="px-6 py-3 rounded-full glass text-sm font-medium text-white/80 hover:text-white hover:bg-white/10 transition">
+            <button onClick={() => setShowAll((v) => !v)} className="px-6 py-3 rounded-full glass text-sm font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition">
               {showAll ? 'Show fewer' : `Show all ${filtered.length} projects`}
             </button>
           </div>
@@ -86,7 +86,7 @@ function ProjectCard({ p, wide, onOpen }) {
       role="button"
       tabIndex={0}
       onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onOpen())}
-      className="h-full cursor-pointer overflow-hidden flex flex-col focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+      className="h-full cursor-pointer overflow-hidden flex flex-col focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
     >
       <div className={`relative overflow-hidden ${wide ? 'h-48 sm:h-56' : 'h-40'}`} style={{ background: `linear-gradient(135deg, ${alpha(p._color, 0.22)}, ${alpha(p._color, 0.03)} 70%)` }}>
         {cover ? (
@@ -98,16 +98,16 @@ function ProjectCard({ p, wide, onOpen }) {
             <Icon aria-hidden className="absolute -right-4 -bottom-6 opacity-[0.12] group-hover:opacity-20 group-hover:scale-110 transition duration-700" size={wide ? 190 : 150} style={{ color: p._color }} />
             <div className="absolute left-5 bottom-4">
               <div className="text-3xl sm:text-4xl font-black" style={{ color: p._color }}>{p.metric}</div>
-              <div className="text-xs text-white/55">{p.metricLabel}</div>
+              <div className="text-xs text-slate-500">{p.metricLabel}</div>
             </div>
           </>
         )}
         <div className="absolute top-3 left-3 right-3 flex items-start justify-between gap-2">
-          <span className="w-9 h-9 rounded-xl grid place-items-center backdrop-blur-md" style={{ background: alpha('#0B0F19', 0.6), color: p._color }}>
+          <span className="w-9 h-9 rounded-xl grid place-items-center backdrop-blur-md" style={{ background: alpha('#FFFFFF', 0.9), color: p._color }}>
             <Icon size={18} />
           </span>
           {p.featured && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-1 rounded-full bg-black/50 backdrop-blur-md text-amber-300">
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-1 rounded-full bg-white/85 shadow backdrop-blur-md text-amber-600">
               <Star size={11} fill="currentColor" /> Featured
             </span>
           )}
@@ -120,19 +120,19 @@ function ProjectCard({ p, wide, onOpen }) {
             {p.badge}
           </span>
         )}
-        <h3 className="text-lg font-bold text-white leading-snug">{p.name}</h3>
+        <h3 className="text-lg font-bold text-slate-900 leading-snug">{p.name}</h3>
         <p className="text-sm mt-0.5" style={{ color: p._color }}>{p.subtitle}</p>
-        <p className="mt-3 text-sm text-white/55 leading-relaxed line-clamp-3">{p.description}</p>
+        <p className="mt-3 text-sm text-slate-500 leading-relaxed line-clamp-3">{p.description}</p>
         <div className="mt-4 flex flex-wrap gap-1.5">
           {(p.tech || []).slice(0, wide ? 7 : 4).map((t) => (
-            <span key={t} className="text-[11px] px-2 py-0.5 rounded-md bg-white/[0.05] border border-white/[0.07] text-white/60">{t}</span>
+            <span key={t} className="text-[11px] px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200 text-slate-500">{t}</span>
           ))}
         </div>
         <div className="mt-auto pt-5 flex items-center justify-between text-sm">
-          <span className="inline-flex items-center gap-1 text-white/70 group-hover:text-white transition">
+          <span className="inline-flex items-center gap-1 text-slate-600 group-hover:text-slate-900 transition">
             Details <ArrowUpRight size={15} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
           </span>
-          <span className="flex gap-3 text-white/40">
+          <span className="flex gap-3 text-slate-400">
             {p.github && <Github size={16} />}
             {p.demo && <ExternalLink size={16} />}
             {p.paper && <FileText size={16} />}
@@ -168,7 +168,7 @@ function ProjectModal({ p, onClose }) {
 
   return (
     <motion.div className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center sm:p-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-      <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
+      <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={onClose} />
       <motion.div
         role="dialog"
         aria-modal="true"
@@ -177,14 +177,14 @@ function ProjectModal({ p, onClose }) {
         animate={{ y: 0, opacity: 1, scale: 1 }}
         exit={{ y: 40, opacity: 0 }}
         transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-        className="relative w-full sm:max-w-3xl max-h-[92svh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-[#0E1322] border border-white/10 shadow-2xl"
+        className="relative w-full sm:max-w-3xl max-h-[92svh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white border border-slate-200 shadow-2xl"
       >
-        <button onClick={onClose} aria-label="Close" className="absolute top-3 right-3 z-20 p-2 rounded-full bg-black/50 backdrop-blur text-white/80 hover:text-white">
+        <button onClick={onClose} aria-label="Close" className="absolute top-3 right-3 z-20 p-2 rounded-full bg-white/85 shadow backdrop-blur text-slate-700 hover:text-slate-900">
           <X size={20} />
         </button>
 
         {images.length > 0 ? (
-          <div className="relative bg-black/40">
+          <div className="relative bg-slate-100">
             <AnimatePresence mode="wait">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <motion.img
@@ -199,11 +199,11 @@ function ProjectModal({ p, onClose }) {
             </AnimatePresence>
             {images.length > 1 && (
               <>
-                <button aria-label="Previous image" onClick={() => setIdx((idx - 1 + images.length) % images.length)} className="absolute left-2 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/50 text-white"><ChevronLeft size={20} /></button>
-                <button aria-label="Next image" onClick={() => setIdx((idx + 1) % images.length)} className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/50 text-white"><ChevronRight size={20} /></button>
+                <button aria-label="Previous image" onClick={() => setIdx((idx - 1 + images.length) % images.length)} className="absolute left-2 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/85 shadow text-slate-900"><ChevronLeft size={20} /></button>
+                <button aria-label="Next image" onClick={() => setIdx((idx + 1) % images.length)} className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/85 shadow text-slate-900"><ChevronRight size={20} /></button>
                 <div className="absolute bottom-3 inset-x-0 flex justify-center gap-1.5">
                   {images.map((_, i) => (
-                    <button key={i} aria-label={`Image ${i + 1}`} onClick={() => setIdx(i)} className={`h-1.5 rounded-full transition-all ${i === idx ? 'w-6 bg-white' : 'w-1.5 bg-white/40'}`} />
+                    <button key={i} aria-label={`Image ${i + 1}`} onClick={() => setIdx(i)} className={`h-1.5 rounded-full transition-all ${i === idx ? 'w-6 bg-slate-900' : 'w-1.5 bg-slate-400'}`} />
                   ))}
                 </div>
               </>
@@ -218,8 +218,8 @@ function ProjectModal({ p, onClose }) {
 
         <div className="p-6 sm:p-8">
           {p.badge && <div className="text-xs font-semibold mb-2" style={{ color: p._color }}>{p.badge}</div>}
-          <h3 className="text-2xl sm:text-3xl font-black text-white">{p.name}</h3>
-          <p className="text-white/60 mt-1">{p.subtitle}</p>
+          <h3 className="text-2xl sm:text-3xl font-black text-slate-900">{p.name}</h3>
+          <p className="text-slate-500 mt-1">{p.subtitle}</p>
 
           {links.length > 0 && (
             <div className="mt-5 flex flex-wrap gap-2">
@@ -229,7 +229,7 @@ function ProjectModal({ p, onClose }) {
                   href={l.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition ${l.primary ? 'text-[#0B0F19] bg-gradient-to-r from-cyan-300 to-violet-400' : 'glass text-white/85 hover:bg-white/10'}`}
+                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition ${l.primary ? 'text-white bg-gradient-to-r from-indigo-600 to-teal-600' : 'glass text-slate-700 hover:bg-slate-100'}`}
                 >
                   <l.icon size={15} /> {l.label}
                 </a>
@@ -237,7 +237,7 @@ function ProjectModal({ p, onClose }) {
             </div>
           )}
 
-          <div className="mt-6 space-y-3 text-white/70 leading-relaxed text-[15px]">
+          <div className="mt-6 space-y-3 text-slate-600 leading-relaxed text-[15px]">
             <p>{p.description}</p>
             {String(p.details || '').split('\n').filter(Boolean).map((para, i) => <p key={i}>{para}</p>)}
           </div>
@@ -245,7 +245,7 @@ function ProjectModal({ p, onClose }) {
           {p.highlights?.length > 0 && (
             <div className="mt-6 grid sm:grid-cols-2 gap-2.5">
               {p.highlights.map((h) => (
-                <div key={h} className="flex items-start gap-2.5 p-3 rounded-xl bg-white/[0.03] border border-white/[0.06] text-sm text-white/80">
+                <div key={h} className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700">
                   <span className="mt-1.5 w-1.5 h-1.5 rounded-full shrink-0" style={{ background: p._color }} />
                   {h}
                 </div>
@@ -255,7 +255,7 @@ function ProjectModal({ p, onClose }) {
 
           {p.tech?.length > 0 && (
             <div className="mt-6">
-              <div className="text-[11px] tracking-[0.25em] text-white/35 mb-2">BUILT WITH</div>
+              <div className="text-[11px] tracking-[0.25em] text-slate-400 mb-2">BUILT WITH</div>
               <div className="flex flex-wrap gap-2">
                 {p.tech.map((t) => (
                   <span key={t} className="text-xs px-2.5 py-1 rounded-lg" style={{ color: p._color, background: alpha(p._color, 0.08), border: `1px solid ${alpha(p._color, 0.2)}` }}>{t}</span>

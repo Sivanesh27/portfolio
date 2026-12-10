@@ -42,7 +42,7 @@ export default function Navbar({ name = '', resumeUrl = '/resume' }) {
     <>
       <header
         className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
-          scrolled ? 'bg-[#0B0F19]/80 backdrop-blur-xl border-b border-white/[0.06]' : 'bg-transparent'
+          scrolled ? 'bg-white/80 backdrop-blur-xl border-b border-slate-200' : 'bg-transparent'
         }`}
       >
         <nav className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
@@ -56,13 +56,13 @@ export default function Navbar({ name = '', resumeUrl = '/resume' }) {
                 key={l.id}
                 href={`#${l.id}`}
                 className={`relative px-3.5 py-1.5 text-sm rounded-full transition-colors ${
-                  active === l.id ? 'text-white' : 'text-white/55 hover:text-white'
+                  active === l.id ? 'text-slate-900' : 'text-slate-500 hover:text-slate-900'
                 }`}
               >
                 {active === l.id && (
                   <motion.span
                     layoutId="nav-pill"
-                    className="absolute inset-0 rounded-full bg-white/[0.08] border border-white/10"
+                    className="absolute inset-0 rounded-full bg-slate-100 border border-slate-200"
                     transition={{ type: 'spring', stiffness: 400, damping: 32 }}
                   />
                 )}
@@ -76,13 +76,13 @@ export default function Navbar({ name = '', resumeUrl = '/resume' }) {
               href={resumeUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden sm:inline-flex items-center gap-2 text-sm font-semibold px-4 py-2 rounded-full text-[#0B0F19] bg-gradient-to-r from-cyan-300 to-violet-400 hover:brightness-110 transition"
+              className="hidden sm:inline-flex items-center gap-2 text-sm font-semibold px-4 py-2 rounded-full text-white bg-gradient-to-r from-indigo-600 to-teal-600 hover:brightness-110 transition"
             >
               <FileDown size={15} /> Resume
             </a>
             <button
               onClick={() => setOpen(true)}
-              className="lg:hidden p-2 rounded-lg text-white/80 hover:bg-white/5"
+              className="lg:hidden p-2 rounded-lg text-slate-700 hover:bg-slate-100"
               aria-label="Open menu"
             >
               <Menu size={22} />
@@ -94,14 +94,14 @@ export default function Navbar({ name = '', resumeUrl = '/resume' }) {
       <AnimatePresence>
         {open && (
           <motion.div
-            className="fixed inset-0 z-[70] lg:hidden bg-[#0B0F19]/95 backdrop-blur-xl"
+            className="fixed inset-0 z-[70] lg:hidden bg-white/95 backdrop-blur-xl"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
             <div className="h-16 px-4 flex items-center justify-between">
               <span className="font-black text-lg text-gradient">{initials}.</span>
-              <button onClick={() => setOpen(false)} className="p-2 rounded-lg text-white/80" aria-label="Close menu">
+              <button onClick={() => setOpen(false)} className="p-2 rounded-lg text-slate-700" aria-label="Close menu">
                 <X size={24} />
               </button>
             </div>
@@ -114,7 +114,7 @@ export default function Navbar({ name = '', resumeUrl = '/resume' }) {
                   initial={{ opacity: 0, x: -16 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.04 * i }}
-                  className={`py-3 text-2xl font-bold border-b border-white/5 ${active === l.id ? 'text-gradient' : 'text-white/80'}`}
+                  className={`py-3 text-2xl font-bold border-b border-slate-200 ${active === l.id ? 'text-gradient' : 'text-slate-700'}`}
                 >
                   {l.label}
                 </motion.a>
@@ -123,7 +123,7 @@ export default function Navbar({ name = '', resumeUrl = '/resume' }) {
                 href={resumeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-6 inline-flex items-center justify-center gap-2 font-semibold px-5 py-3 rounded-full text-[#0B0F19] bg-gradient-to-r from-cyan-300 to-violet-400"
+                className="mt-6 inline-flex items-center justify-center gap-2 font-semibold px-5 py-3 rounded-full text-white bg-gradient-to-r from-indigo-600 to-teal-600"
               >
                 <FileDown size={16} /> Download Resume
               </a>

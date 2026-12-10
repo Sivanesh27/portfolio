@@ -16,7 +16,7 @@ export default function Home() {
   const p = data.profile || {}
 
   return (
-    <main className="relative min-h-screen bg-[#0B0F19] text-white overflow-x-clip">
+    <main className="relative min-h-screen bg-[#FAFAF8] text-slate-900 overflow-x-clip">
       <ScrollProgress />
       <CursorGlow />
       <Navbar name={p.name} resumeUrl={resumeUrl} />

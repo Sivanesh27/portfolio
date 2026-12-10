@@ -11,7 +11,7 @@ export function ScrollProgress() {
   return (
     <motion.div
       style={{ scaleX, transformOrigin: '0%' }}
-      className="fixed top-0 left-0 right-0 h-[2px] z-[60] bg-gradient-to-r from-cyan-400 via-violet-500 to-pink-400"
+      className="fixed top-0 left-0 right-0 h-[2px] z-[60] bg-gradient-to-r from-indigo-600 via-sky-500 to-teal-500"
     />
   )
 }
@@ -37,7 +37,7 @@ export function CursorGlow() {
       ref={ref}
       aria-hidden
       className="pointer-events-none fixed top-0 left-0 z-0 hidden md:block w-[600px] h-[600px] rounded-full"
-      style={{ background: 'radial-gradient(circle, rgba(34,211,238,0.07), rgba(139,92,246,0.04) 40%, transparent 70%)' }}
+      style={{ background: 'radial-gradient(circle, rgba(79,70,229,0.06), rgba(13,148,136,0.03) 40%, transparent 70%)' }}
     />
   )
 }
@@ -63,7 +63,7 @@ export function ParticleField() {
     const pts = Array.from({ length: n }, () => ({
       x: Math.random() * w, y: Math.random() * h,
       vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.3,
-      r: Math.random() * 1.4 + 0.4, hue: 185 + Math.random() * 90,
+      r: Math.random() * 1.4 + 0.4, hue: 175 + Math.random() * 75,
     }))
     const onMove = (e) => { const r = canvas.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top }
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting })
@@ -84,17 +84,17 @@ export function ParticleField() {
         for (let j = i + 1; j < n; j++) {
           const b = pts[j], d = Math.hypot(a.x - b.x, a.y - b.y)
           if (d < 120) {
-            ctx.strokeStyle = `rgba(34,211,238,${0.08 * (1 - d / 120)})`
+            ctx.strokeStyle = `rgba(79,70,229,${0.12 * (1 - d / 120)})`
             ctx.lineWidth = 0.5
             ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke()
           }
         }
         const dm = Math.hypot(a.x - mouse.x, a.y - mouse.y)
         if (dm < 160) {
-          ctx.strokeStyle = `rgba(139,92,246,${0.3 * (1 - dm / 160)})`
+          ctx.strokeStyle = `rgba(13,148,136,${0.35 * (1 - dm / 160)})`
           ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke()
         }
-        ctx.fillStyle = `hsla(${a.hue},100%,72%,0.65)`
+        ctx.fillStyle = `hsla(${a.hue},70%,48%,0.45)`
         ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2); ctx.fill()
       }
     }
@@ -124,7 +124,7 @@ export function Reveal({ children, delay = 0, y = 24, className = '', as = 'div'
 }
 
 /** Card that tilts toward the pointer and lights up under it. Flat on touch screens. */
-export function TiltCard({ children, color = '#22D3EE', className = '', style, onClick, max = 7, ...rest }) {
+export function TiltCard({ children, color = '#4F46E5', className = '', style, onClick, max = 7, ...rest }) {
   const ref = useRef(null)
   const [fine, setFine] = useState(false)
   useEffect(() => { setFine(window.matchMedia('(pointer: fine)').matches) }, [])
@@ -202,7 +202,7 @@ export function Typewriter({ words = [] }) {
   return (
     <span>
       {text}
-      <span className="inline-block w-[2px] h-[1em] align-[-0.12em] ml-0.5 bg-cyan-300 animate-pulse" />
+      <span className="inline-block w-[2px] h-[1em] align-[-0.12em] ml-0.5 bg-indigo-500 animate-pulse" />
     </span>
   )
 }
@@ -210,11 +210,11 @@ export function Typewriter({ words = [] }) {
 export function SectionHeading({ eyebrow, title, accent, sub }) {
   return (
     <Reveal className="mb-10 md:mb-14">
-      <div className="text-[11px] tracking-[0.32em] text-cyan-300/70 font-semibold mb-3">{eyebrow}</div>
-      <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white">
+      <div className="text-[11px] tracking-[0.32em] text-indigo-600 font-semibold mb-3">{eyebrow}</div>
+      <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-slate-900">
         {title} {accent && <span className="text-gradient">{accent}</span>}
       </h2>
-      {sub && <p className="mt-3 text-white/50 max-w-2xl text-sm sm:text-base leading-relaxed">{sub}</p>}
+      {sub && <p className="mt-3 text-slate-500 max-w-2xl text-sm sm:text-base leading-relaxed">{sub}</p>}
     </Reveal>
   )
 }

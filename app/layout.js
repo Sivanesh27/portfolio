@@ -27,12 +27,12 @@ export const metadata = {
   icons: { icon: '/favicon.svg' },
 }
 
-export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#0B0F19' }
+export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#FAFAF8' }
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className={inter.variable}>
-      <body className="font-sans antialiased bg-[#0B0F19] text-white" style={{ fontFamily: 'var(--font-inter), system-ui, sans-serif' }}>
+      <body className="font-sans antialiased bg-[#FAFAF8] text-slate-900" style={{ fontFamily: 'var(--font-inter), system-ui, sans-serif' }}>
         {children}
       </body>
     </html>
