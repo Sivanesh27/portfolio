@@ -9,10 +9,12 @@ import { colorFor } from '@/lib/theme'
 import { ScrollProgress, CursorGlow, Reveal } from '@/components/site/effects'
 import Navbar from '@/components/site/Navbar'
 import { Footer } from '@/components/site/Sections'
+import ChatWidget from '@/components/site/ChatWidget'
 import BlogCard from '@/components/blog/BlogCard'
 
 export default function BlogIndex() {
   const { data } = usePortfolio()
+  const [chat, setChat] = useState(false)
   const posts = useBlogs()
   const p = data.profile || {}
   const [tag, setTag] = useState('All')
@@ -95,6 +97,7 @@ export default function BlogIndex() {
         </div>
       </section>
       <Footer name={p.name} />
+      <ChatWidget open={chat} setOpen={setChat} profile={p} />
     </main>
   )
 }

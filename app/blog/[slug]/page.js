@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { ArrowLeft, Clock, Calendar, Loader2, Share2 } from 'lucide-react'
 import { usePortfolio, resumeHref, fileUrl, API_URL } from '@/lib/api'
@@ -9,6 +9,7 @@ import { colorFor, alpha } from '@/lib/theme'
 import { ScrollProgress, Reveal } from '@/components/site/effects'
 import Navbar from '@/components/site/Navbar'
 import { Footer } from '@/components/site/Sections'
+import ChatWidget from '@/components/site/ChatWidget'
 import BlogCard from '@/components/blog/BlogCard'
 
 // Stored images use "/api/files/<id>"; point them at the API host.
@@ -17,6 +18,7 @@ const withApiUrls = (html) => String(html || '').replace(/(src=")(\/api\/files\/
 export default function BlogPost({ params }) {
   const { slug } = params
   const { data } = usePortfolio()
+  const [chat, setChat] = useState(false)
   const { post, error } = useBlog(slug)
   const all = useBlogs()
   const p = data.profile || {}
@@ -88,6 +90,7 @@ export default function BlogPost({ params }) {
         </article>
       )}
       <Footer name={p.name} />
+      <ChatWidget open={chat} setOpen={setChat} profile={p} />
     </main>
   )
 }

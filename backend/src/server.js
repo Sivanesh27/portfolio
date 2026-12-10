@@ -7,7 +7,7 @@ import crypto from 'node:crypto'
 import { Readable } from 'node:stream'
 import rateLimit from 'express-rate-limit'
 import seed from './seed-data.js'
-import { answerChat } from './chat.js'
+import { answerChat, streamChat } from './chat.js'
 
 try { process.loadEnvFile?.() } catch { /* no .env file: fine on Render */ }
 
@@ -368,17 +368,40 @@ const chatLimit = rateLimit({
   message: { error: 'You are sending messages quickly. Please wait a few seconds.' },
 })
 
+// Published posts as plain text, cached briefly so every chat message doesn't hit the DB twice.
+let blogCache = { at: 0, posts: [] }
+async function blogsForChat() {
+  if (Date.now() - blogCache.at < 60_000) return blogCache.posts
+  const docs = await Blog.find({ published: true }, 'slug title excerpt tags featured date html').sort({ date: -1 }).limit(30).lean()
+  const posts = docs.map(({ html, ...b }) => ({ ...b, text: textOf(html || '') }))
+  blogCache = { at: Date.now(), posts }
+  return posts
+}
+
 app.post('/api/chat', chatLimit, async (req, res, next) => {
   try {
     const messages = Array.isArray(req.body?.messages) ? req.body.messages : []
     const clean = messages
-      .filter((m) => m && ['user', 'assistant'].includes(m.role) && typeof m.content === 'string')
-      .slice(-10)
-      .map((m) => ({ role: m.role, content: m.content.slice(0, 2000) }))
+      .filter((m) => m && ['user', 'assistant'].includes(m.role) && typeof m.content === 'string' && m.content.trim())
+      .slice(-16)
+      .map((m) => ({ role: m.role, content: m.content.slice(0, 4000) }))
     if (!clean.length || clean.at(-1).role !== 'user') return res.status(400).json({ error: 'Send a question' })
-    const data = await getAll()
-    res.json(await answerChat(clean, data))
-  } catch (e) { next(e) }
+    const data = { ...(await getAll()), blogs: await blogsForChat() }
+
+    if (!req.body?.stream) return res.json(await answerChat(clean, data))
+
+    // Stream plain text as it is generated (like ChatGPT).
+    res.status(200)
+    res.set({ 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-cache, no-transform', 'X-Accel-Buffering': 'no' })
+    res.flushHeaders?.()
+    const ctrl = new AbortController()
+    res.on('close', () => { if (!res.writableEnded) ctrl.abort() })
+    await streamChat(clean, data, (t) => res.write(t), ctrl.signal)
+    res.end()
+  } catch (e) {
+    if (res.headersSent) return res.end()
+    next(e)
+  }
 })
 
 app.use((err, _req, res, _next) => {
