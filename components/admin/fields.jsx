@@ -17,9 +17,27 @@ export function Label({ children, hint }) {
   )
 }
 
+/** Shrink photos before upload (max 1600px, WebP) so MongoDB stays small. */
+export async function compressImage(file, maxSide = 1600, quality = 0.82) {
+  if (!/^image\/(jpeg|png|webp|bmp)$/.test(file.type)) return file // keep GIF/SVG/PDF as-is
+  try {
+    const bmp = await createImageBitmap(file)
+    const scale = Math.min(1, maxSide / Math.max(bmp.width, bmp.height))
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.round(bmp.width * scale)
+    canvas.height = Math.round(bmp.height * scale)
+    canvas.getContext('2d').drawImage(bmp, 0, 0, canvas.width, canvas.height)
+    const blob = await new Promise((r) => canvas.toBlob(r, 'image/webp', quality))
+    if (!blob || blob.size >= file.size) return file
+    return new File([blob], file.name.replace(/\.\w+$/, '') + '.webp', { type: 'image/webp' })
+  } catch {
+    return file
+  }
+}
+
 export async function uploadFile(file, token) {
   const form = new FormData()
-  form.append('file', file)
+  form.append('file', await compressImage(file))
   const { url } = await api('/api/files', { method: 'POST', token, form })
   return url
 }
@@ -220,11 +238,11 @@ export function ImagesField({ value, onChange, token }) {
           </div>
         ))}
         <button type="button" onClick={() => ref.current?.click()} className="aspect-video rounded-xl border border-dashed border-slate-200 hover:border-indigo-400 text-slate-500 hover:text-indigo-700 grid place-items-center text-xs transition">
-          {busy ? <span className="inline-flex items-center gap-2"><Loader2 size={16} className="animate-spin" /> Uploading {busy}…</span> : <span className="inline-flex flex-col items-center gap-1"><ImagePlus size={20} /> Add screenshots</span>}
+          {busy ? <span className="inline-flex items-center gap-2"><Loader2 size={16} className="animate-spin" /> Uploading {busy}…</span> : <span className="inline-flex flex-col items-center gap-1"><ImagePlus size={20} /> Add images</span>}
         </button>
       </div>
       <input ref={ref} type="file" accept="image/*" multiple hidden onChange={(e) => { pick(e.target.files); e.target.value = '' }} />
-      <p className="mt-2 text-[11px] text-slate-400">Optional. The first image becomes the card cover. Leave empty for an auto-generated cover.</p>
+      <p className="mt-2 text-[11px] text-slate-400">Optional. The first image becomes the card cover. Images are auto-compressed before upload.</p>
       {err && <p className="text-xs text-red-600 mt-1">{err}</p>}
     </div>
   )

@@ -33,6 +33,29 @@ const Content = mongoose.model(
   'Content',
   new mongoose.Schema({ _id: String, value: mongoose.Schema.Types.Mixed }, { timestamps: true, minimize: false }),
 )
+// Blog posts live in their own collection so the portfolio payload stays small.
+// Images inside posts are uploaded files referenced by URL, never base64.
+const Blog = mongoose.model(
+  'Blog',
+  new mongoose.Schema(
+    {
+      slug: { type: String, unique: true, index: true },
+      title: String,
+      excerpt: String,
+      cover: String,
+      tags: [String],
+      color: String,
+      featured: { type: Boolean, default: false },
+      published: { type: Boolean, default: true },
+      readMins: Number,
+      html: String,
+      date: Date,
+    },
+    { timestamps: true },
+  ),
+)
+const BLOG_LIST_FIELDS = 'slug title excerpt cover tags color featured published readMins date updatedAt'
+
 let bucket
 
 async function connect() {
@@ -57,7 +80,7 @@ async function getAll() {
 // upload that has not been saved yet is not lost.
 async function collectGarbage() {
   try {
-    const all = JSON.stringify(await getAll())
+    const all = JSON.stringify(await getAll()) + JSON.stringify(await Blog.find({}, 'cover html').lean())
     const used = new Set([...all.matchAll(/\/api\/files\/([a-f0-9]{24})/g)].map((m) => m[1]))
     const resume = (await Content.findById('resume').lean())?.value
     if (resume?.pdfFileId) used.add(String(resume.pdfFileId))
@@ -244,6 +267,95 @@ app.get('/api/resume/download', async (_req, res, next) => {
     const r = await getResume()
     if (!r.pdfFileId) return res.status(404).json({ error: 'No PDF uploaded' })
     await streamFile(r.pdfFileId, res, { download: 'Sivaneshakumar_Resume.pdf' })
+  } catch (e) { next(e) }
+})
+
+// --------------------------------------------------------------------- blog
+const slugify = (s) =>
+  String(s || 'post').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 70) || 'post'
+
+// The editor is admin-only, but strip anything executable before it is shown publicly.
+const sanitize = (html) =>
+  String(html || '')
+    .replace(/<\s*(script|style|iframe|object|embed|form)[\s\S]*?<\s*\/\s*\1\s*>/gi, '')
+    .replace(/<\s*(script|style|iframe|object|embed|form|meta|link)[^>]*>/gi, '')
+    .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+    .replace(/(href|src)\s*=\s*(["'])\s*javascript:[^"']*\2/gi, '$1="#"')
+    .replace(/src\s*=\s*(["'])data:[^"']*\1/gi, 'src=""') // no base64 blobs in the database
+
+const textOf = (html) => html.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim()
+
+function blogFields(body = {}) {
+  const html = sanitize(body.html).slice(0, 400_000)
+  const text = textOf(html)
+  return {
+    title: String(body.title || 'Untitled').trim().slice(0, 200),
+    excerpt: String(body.excerpt || '').trim().slice(0, 400) || text.slice(0, 220),
+    cover: String(body.cover || '').trim() || (html.match(/<img[^>]+src="([^"]+)"/i)?.[1] ?? ''),
+    tags: (Array.isArray(body.tags) ? body.tags : []).map((t) => String(t).trim()).filter(Boolean).slice(0, 10),
+    color: /^#[0-9a-f]{6}$/i.test(body.color || '') ? body.color : '',
+    featured: !!body.featured,
+    published: body.published !== false,
+    readMins: Math.max(1, Math.round(text.split(' ').length / 200)),
+    date: body.date ? new Date(body.date) : new Date(),
+    html,
+  }
+}
+
+async function uniqueSlug(base, exceptId) {
+  let slug = slugify(base)
+  for (let n = 2; await Blog.exists({ slug, ...(exceptId ? { _id: { $ne: exceptId } } : {}) }); n++) slug = `${slugify(base)}-${n}`
+  return slug
+}
+
+const isAdmin = (req) => {
+  try { jwt.verify((req.headers.authorization || '').replace(/^Bearer\s+/i, ''), JWT_SECRET); return true } catch { return false }
+}
+
+// List (no body text, so it stays light). Admins also see drafts.
+app.get('/api/blogs', async (req, res, next) => {
+  try {
+    const q = isAdmin(req) && req.query.all ? {} : { published: true }
+    const posts = await Blog.find(q, BLOG_LIST_FIELDS).sort({ featured: -1, date: -1 }).lean()
+    res.set('Cache-Control', 'no-store')
+    res.json(posts)
+  } catch (e) { next(e) }
+})
+
+app.get('/api/blogs/:slug', async (req, res, next) => {
+  try {
+    const post = await Blog.findOne({ slug: req.params.slug }).lean()
+    if (!post || (!post.published && !isAdmin(req))) return res.status(404).json({ error: 'Post not found' })
+    res.set('Cache-Control', 'no-store')
+    res.json(post)
+  } catch (e) { next(e) }
+})
+
+app.post('/api/blogs', auth, async (req, res, next) => {
+  try {
+    const f = blogFields(req.body)
+    const post = await Blog.create({ ...f, slug: await uniqueSlug(req.body?.slug || f.title) })
+    res.json(post)
+  } catch (e) { next(e) }
+})
+
+app.put('/api/blogs/:id', auth, async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ error: 'Post not found' })
+    const f = blogFields(req.body)
+    const slug = await uniqueSlug(req.body?.slug || f.title, req.params.id)
+    const post = await Blog.findByIdAndUpdate(req.params.id, { $set: { ...f, slug } }, { new: true })
+    if (!post) return res.status(404).json({ error: 'Post not found' })
+    res.json(post)
+    collectGarbage()
+  } catch (e) { next(e) }
+})
+
+app.delete('/api/blogs/:id', auth, async (req, res, next) => {
+  try {
+    if (mongoose.isValidObjectId(req.params.id)) await Blog.findByIdAndDelete(req.params.id)
+    res.json({ ok: true })
+    collectGarbage()
   } catch (e) { next(e) }
 })
 

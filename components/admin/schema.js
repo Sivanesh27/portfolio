@@ -124,11 +124,12 @@ export const SCHEMA = {
     kind: 'list',
     title: (x) => x.title,
     subtitle: (x) => x.year,
-    blank: { title: 'New achievement', detail: '', year: '', color: '' },
+    blank: { title: 'New achievement', detail: '', year: '', images: [], color: '' },
     fields: [
       { key: 'title', label: 'Title' },
       { key: 'detail', label: 'Detail', type: 'textarea', rows: 2 },
       { key: 'year', label: 'Year' },
+      { key: 'images', label: 'Photos (certificate, event, trophy)', type: 'images' },
       { key: 'color', label: 'Accent colour', type: 'color' },
     ],
   },

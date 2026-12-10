@@ -1,13 +1,14 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   GraduationCap, MapPin, ChevronDown, BookOpen, ExternalLink, Users, Feather, Mail, Linkedin, Github,
-  Copy, Check, ArrowUp, Briefcase, Sparkles,
+  Copy, Check, ArrowUp, Briefcase, Sparkles, X, ChevronLeft, ChevronRight, Image as ImageIcon,
 } from 'lucide-react'
 import { TiltCard, SectionHeading, Reveal, Counter } from './effects'
 import { colorFor, alpha, awardIcon } from '@/lib/theme'
+import { fileUrl } from '@/lib/api'
 
 const list = (a) => (Array.isArray(a) ? a : [])
 
@@ -208,7 +209,42 @@ export function Skills({ skills = [] }) {
 }
 
 /* ----------------------------------------------------------------- Awards */
+function Lightbox({ images, title, onClose }) {
+  const [idx, setIdx] = useState(0)
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose()
+      if (e.key === 'ArrowRight') setIdx((i) => (i + 1) % images.length)
+      if (e.key === 'ArrowLeft') setIdx((i) => (i - 1 + images.length) % images.length)
+    }
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', onKey)
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prev }
+  }, [images.length, onClose])
+  return (
+    <motion.div className="fixed inset-0 z-[80] flex items-center justify-center p-4 sm:p-8" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+      <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
+      <motion.div initial={{ scale: 0.96, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.96, opacity: 0 }} className="relative w-full max-w-4xl rounded-3xl bg-white border border-slate-200 shadow-2xl overflow-hidden" role="dialog" aria-modal="true" aria-label={title}>
+        <button onClick={onClose} aria-label="Close" className="absolute top-3 right-3 z-10 p-2 rounded-full bg-white/85 shadow text-slate-700 hover:text-slate-900"><X size={20} /></button>
+        <div className="relative bg-slate-100">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={fileUrl(images[idx])} alt={`${title} ${idx + 1}`} className="w-full max-h-[75svh] object-contain mx-auto" />
+          {images.length > 1 && (
+            <>
+              <button aria-label="Previous image" onClick={() => setIdx((idx - 1 + images.length) % images.length)} className="absolute left-2 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/85 shadow text-slate-900"><ChevronLeft size={20} /></button>
+              <button aria-label="Next image" onClick={() => setIdx((idx + 1) % images.length)} className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/85 shadow text-slate-900"><ChevronRight size={20} /></button>
+            </>
+          )}
+        </div>
+        <div className="px-5 py-3 text-sm font-semibold text-slate-900 flex justify-between"><span>{title}</span>{images.length > 1 && <span className="text-slate-400 font-normal">{idx + 1} / {images.length}</span>}</div>
+      </motion.div>
+    </motion.div>
+  )
+}
+
 export function Awards({ achievements = [], leadership = [], books = [] }) {
+  const [gallery, setGallery] = useState(null)
   return (
     <section id="awards" className="relative py-20 md:py-28">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
@@ -217,10 +253,22 @@ export function Awards({ achievements = [], leadership = [], books = [] }) {
           {list(achievements).map((a, i) => {
             const c = colorFor(a, i)
             const Icon = awardIcon(a)
+            const imgs = list(a.images).filter(Boolean)
             return (
               <Reveal key={a.title + i} delay={0.04 * i}>
-                <TiltCard color={c} className="p-5 h-full">
-                  <div className="relative">
+                <TiltCard
+                  color={c}
+                  className={`h-full overflow-hidden flex flex-col ${imgs.length ? 'cursor-pointer' : ''}`}
+                  {...(imgs.length ? { onClick: () => setGallery({ images: imgs, title: a.title }), role: 'button', tabIndex: 0, onKeyDown: (e) => e.key === 'Enter' && setGallery({ images: imgs, title: a.title }) } : {})}
+                >
+                  {imgs.length > 0 && (
+                    <div className="relative h-36 overflow-hidden" style={{ background: alpha(c, 0.1) }}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={fileUrl(imgs[0])} alt={a.title} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                      {imgs.length > 1 && <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-white/85 shadow text-slate-700"><ImageIcon size={11} /> {imgs.length}</span>}
+                    </div>
+                  )}
+                  <div className="relative p-5">
                     <div className="flex items-center justify-between mb-4">
                       <span className="w-10 h-10 rounded-xl grid place-items-center" style={{ background: alpha(c, 0.12), color: c }}><Icon size={18} /></span>
                       <span className="text-xs text-slate-400">{a.year}</span>
@@ -233,6 +281,7 @@ export function Awards({ achievements = [], leadership = [], books = [] }) {
             )
           })}
         </div>
+        <AnimatePresence>{gallery && <Lightbox {...gallery} onClose={() => setGallery(null)} />}</AnimatePresence>
 
         {(list(leadership).length > 0 || list(books).length > 0) && (
           <div className="mt-6 grid lg:grid-cols-2 gap-4">

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Menu, X, FileDown } from 'lucide-react'
+import { usePathname } from 'next/navigation'
 
 export const NAV = [
   { id: 'about', label: 'About' },
@@ -11,6 +12,7 @@ export const NAV = [
   { id: 'research', label: 'Research' },
   { id: 'skills', label: 'Skills' },
   { id: 'awards', label: 'Awards' },
+  { id: 'blog', label: 'Blog', page: '/blog' },
   { id: 'contact', label: 'Contact' },
 ]
 
@@ -18,6 +20,10 @@ export default function Navbar({ name = '', resumeUrl = '/resume' }) {
   const [scrolled, setScrolled] = useState(false)
   const [active, setActive] = useState('')
   const [open, setOpen] = useState(false)
+  const pathname = usePathname() || '/'
+  const onHome = pathname === '/'
+  const hrefFor = (l) => l.page || (onHome ? `#${l.id}` : `/#${l.id}`)
+  const isActive = (l) => (l.page ? pathname.startsWith(l.page) : onHome && active === l.id)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20)
@@ -46,7 +52,7 @@ export default function Navbar({ name = '', resumeUrl = '/resume' }) {
         }`}
       >
         <nav className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <a href="#top" className="font-black text-lg tracking-tight text-gradient shrink-0" aria-label="Back to top">
+          <a href={onHome ? '#top' : '/'} className="font-black text-lg tracking-tight text-gradient shrink-0" aria-label="Back to top">
             {initials}.
           </a>
 
@@ -54,12 +60,12 @@ export default function Navbar({ name = '', resumeUrl = '/resume' }) {
             {NAV.map((l) => (
               <a
                 key={l.id}
-                href={`#${l.id}`}
+                href={hrefFor(l)}
                 className={`relative px-3.5 py-1.5 text-sm rounded-full transition-colors ${
-                  active === l.id ? 'text-slate-900' : 'text-slate-500 hover:text-slate-900'
+                  isActive(l) ? 'text-slate-900' : 'text-slate-500 hover:text-slate-900'
                 }`}
               >
-                {active === l.id && (
+                {isActive(l) && (
                   <motion.span
                     layoutId="nav-pill"
                     className="absolute inset-0 rounded-full bg-slate-100 border border-slate-200"
@@ -109,12 +115,12 @@ export default function Navbar({ name = '', resumeUrl = '/resume' }) {
               {NAV.map((l, i) => (
                 <motion.a
                   key={l.id}
-                  href={`#${l.id}`}
+                  href={hrefFor(l)}
                   onClick={() => setOpen(false)}
                   initial={{ opacity: 0, x: -16 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.04 * i }}
-                  className={`py-3 text-2xl font-bold border-b border-slate-200 ${active === l.id ? 'text-gradient' : 'text-slate-700'}`}
+                  className={`py-3 text-2xl font-bold border-b border-slate-200 ${isActive(l) ? 'text-gradient' : 'text-slate-700'}`}
                 >
                   {l.label}
                 </motion.a>

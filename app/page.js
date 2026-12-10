@@ -8,6 +8,7 @@ import Hero from '@/components/site/Hero'
 import Projects from '@/components/site/Projects'
 import { About, Experience, Research, Skills, Awards, Contact, Footer } from '@/components/site/Sections'
 import ChatWidget from '@/components/site/ChatWidget'
+import BlogSection from '@/components/site/BlogSection'
 
 export default function Home() {
   const { data } = usePortfolio()
@@ -27,6 +28,7 @@ export default function Home() {
       <Research publications={data.publications} />
       <Skills skills={data.skills} />
       <Awards achievements={data.achievements} leadership={data.leadership} books={data.books} />
+      <BlogSection />
       <Contact profile={p} onAsk={() => setChat(true)} />
       <Footer name={p.name} />
       <ChatWidget open={chat} setOpen={setChat} profile={p} />
