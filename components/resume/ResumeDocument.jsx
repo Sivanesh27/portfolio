@@ -18,7 +18,6 @@ function linksFor(p) {
 export default function ResumeDocument({ data = {} }) {
   const p = data.profile || {}
   const contact = [
-    p.phone,
     p.email && <a key="e" href={`mailto:${p.email}`}>{p.email}</a>,
     p.linkedin && <a key="l" href={p.linkedin}>LinkedIn</a>,
     p.github && <a key="g" href={p.github}>GitHub</a>,

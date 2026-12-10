@@ -17,7 +17,6 @@ export const SCHEMA = {
       { key: 'availability', label: 'Availability line' },
       { key: 'location', label: 'Location' },
       { key: 'email', label: 'Email' },
-      { key: 'phone', label: 'Phone' },
       { key: 'linkedin', label: 'LinkedIn URL' },
       { key: 'github', label: 'GitHub URL' },
       { key: 'website', label: 'Portfolio URL (for resume)' },

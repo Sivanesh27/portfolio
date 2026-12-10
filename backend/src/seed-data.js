@@ -17,7 +17,6 @@ const seed = {
       'Final-year Biomedical Engineering student at Sri Ramakrishna Engineering College with a Minor in AI & ML (CGPA 9.75). I work across medical imaging, biosignals, explainable ML and full-stack engineering. I have 3 papers published in IEEE Xplore and Springer Nature, 2 more accepted (IEEE ICIACS 2027, ICEAMST 2026), and a Government of India registered software copyright. GATE 2025 BME qualified with AIR 372. I am currently a Research Intern at Acrophase, IIT Madras.',
     location: 'Coimbatore, Tamil Nadu, India',
     email: 'ks.sivaneshakumar@gmail.com',
-    phone: '+91 9965330065',
     linkedin: 'https://linkedin.com/in/sivaneshakumar',
     github: 'https://github.com/Sivanesh27',
     website: 'https://sivaneshakumar.vercel.app',

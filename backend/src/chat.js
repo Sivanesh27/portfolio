@@ -38,7 +38,7 @@ export function buildKnowledge(d = {}) {
   const lines = []
   lines.push(`# ${p.name || ''} — ${p.title || ''}`)
   lines.push(`Current: ${p.currentRole || ''}. ${p.availability || ''}`)
-  lines.push(`Location: ${p.location || ''}. Email: ${p.email || ''}. Phone: ${p.phone || ''}`)
+  lines.push(`Location: ${p.location || ''}. Email: ${p.email || ''}`)
   lines.push(`LinkedIn: ${p.linkedin || ''}. GitHub: ${p.github || ''}`)
   if (p.languages) lines.push(`Languages: ${p.languages}`)
   lines.push(`About: ${p.about || ''}`)
@@ -121,7 +121,7 @@ function localAnswer(q, d) {
   const p = d.profile || {}
   const has = (...w) => w.some((x) => text.includes(x))
   if (has('contact', 'email', 'reach', 'phone', 'hire', 'linkedin'))
-    return `You can reach **${p.name}** at **${p.email}**${p.phone ? ` or ${p.phone}` : ''}. LinkedIn: ${p.linkedin}`
+    return `You can reach **${p.name}** at **${p.email}**. LinkedIn: ${p.linkedin}`
   if (has('experience', 'intern', 'work', 'job'))
     return list(d.experience).map((e) => `• **${e.role}**, ${e.company} (${e.period})`).join('\n')
   if (has('publication', 'paper', 'research', 'ieee', 'springer'))

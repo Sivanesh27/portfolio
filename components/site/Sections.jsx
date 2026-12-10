@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
-  GraduationCap, MapPin, ChevronDown, BookOpen, ExternalLink, Users, Feather, Mail, Phone, Linkedin, Github,
+  GraduationCap, MapPin, ChevronDown, BookOpen, ExternalLink, Users, Feather, Mail, Linkedin, Github,
   Copy, Check, ArrowUp, Briefcase, Sparkles,
 } from 'lucide-react'
 import { TiltCard, SectionHeading, Reveal, Counter } from './effects'
@@ -283,7 +283,6 @@ export function Contact({ profile = {}, onAsk }) {
     profile.email && { icon: Mail, label: 'Email', value: profile.email, href: `mailto:${profile.email}`, c: '#22D3EE' },
     profile.linkedin && { icon: Linkedin, label: 'LinkedIn', value: profile.linkedin.replace(/^https?:\/\/(www\.)?/, ''), href: profile.linkedin, c: '#60A5FA' },
     profile.github && { icon: Github, label: 'GitHub', value: profile.github.replace(/^https?:\/\/(www\.)?/, ''), href: profile.github, c: '#8B5CF6' },
-    profile.phone && { icon: Phone, label: 'Phone', value: profile.phone, href: `tel:${profile.phone.replace(/\s/g, '')}`, c: '#F472B6' },
   ].filter(Boolean)
 
   return (
