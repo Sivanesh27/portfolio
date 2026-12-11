@@ -29,7 +29,7 @@ Edit everything from the browser: no code changes, no redeploys.
 | ✍️ **Blog with a Word-style editor** | Headings, colours, lists, tables, quotes, code blocks and links. Paste or drag in images and diagrams, wrap text around them, resize, add captions |
 | 📰 **Blog pages** | Featured posts on the home page, a `/blog` page of tiles with tag filters and search, and full articles at `/blog/<slug>` |
 | 📄 **Resume** | Generated from your portfolio data automatically, or edited in the browser like a document, or uploaded as a PDF |
-| 🤖 **AI chatbot** | Answers questions about you from your own portfolio data. Uses Groq, Cerebras, Gemini or any OpenAI-compatible API, falling back to the next one when one is rate-limited |
+| 🤖 **AI chatbot** | Answers questions about you from your own portfolio data. Built in: it indexes the live site data (BM25 search with intent rules), so it needs no API keys and has no rate limits |
 | 🪶 **Uses little storage** | Blog posts have their own collection, files go in GridFS, and files nothing uses any more are deleted automatically |
 | 📱 **Responsive** | Mobile menu, bottom-sheet popups, touch-friendly admin panel |
 
@@ -77,7 +77,7 @@ The site renders straight away from built-in seed data (or a local cache) and th
 └── backend/
     └── src/
         ├── server.js         # Express API
-        ├── chat.js           # LLM chatbot
+        ├── chat.js           # built-in chatbot (no API keys)
         └── seed-data.js      # Starter content
 ```
 
@@ -130,8 +130,6 @@ Open **http://localhost:3000/admin** and sign in with `ADMIN_USERNAME` / `ADMIN_
 | `ADMIN_PASSWORD` | ✅ | Admin password: make it long |
 | `JWT_SECRET` | ✅ | Long random string used to sign login tokens |
 | `CORS_ORIGINS` | | Comma-separated list of sites allowed to call the API |
-| `GROQ_API_KEY` / `CEREBRAS_API_KEY` / `GEMINI_API_KEY` | | Chatbot providers: set at least one |
-| `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODELS` | | Any OpenAI-compatible endpoint |
 | `CHAT_RATE_PER_MIN` | | Chat messages allowed per visitor per minute (default 20) |
 
 > Never commit `.env` files. Only the `.env.example` files belong in git.
