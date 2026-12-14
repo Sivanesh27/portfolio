@@ -13,7 +13,7 @@ Edit everything from the browser: no code changes, no redeploys.
 [![Vercel](https://img.shields.io/badge/Frontend-Vercel-000?logo=vercel)](https://vercel.com)
 [![Render](https://img.shields.io/badge/API-Render-46E3B7?logo=render&logoColor=000)](https://render.com)
 
-**[🌐 Live site](https://sivaneshakumar.vercel.app)**
+**[🌐 Live site](https://sivaneshakumar.in)**
 
 </div>
 

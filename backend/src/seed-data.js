@@ -19,7 +19,7 @@ const seed = {
     email: 'ks.sivaneshakumar@gmail.com',
     linkedin: 'https://linkedin.com/in/sivaneshakumar',
     github: 'https://github.com/Sivanesh27',
-    website: 'https://sivaneshakumar.vercel.app',
+    website: 'https://sivaneshakumar.in',
     photo: '/profile.jpeg',
     languages: 'English (Full Professional) · Tamil (Native) · Hindi (Basic)',
   },
