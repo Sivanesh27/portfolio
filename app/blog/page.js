@@ -7,7 +7,6 @@ import { usePortfolio, resumeHref } from '@/lib/api'
 import { useBlogs } from '@/lib/blog'
 import { colorFor } from '@/lib/theme'
 import { ScrollProgress, Reveal, PageBackdrop } from '@/components/site/effects'
-import { NeuralConstellation, ECGDivider } from '@/components/site/bio'
 import Navbar from '@/components/site/Navbar'
 import { Footer } from '@/components/site/Sections'
 import ChatWidget from '@/components/site/ChatWidget'
@@ -38,7 +37,6 @@ export default function BlogIndex() {
       <section className="relative pt-32 pb-20 md:pt-40 md:pb-28">
         <div aria-hidden className="absolute inset-x-0 top-0 h-[420px] grid-bg opacity-60 [mask-image:linear-gradient(180deg,black,transparent)]" />
         <div aria-hidden className="absolute left-1/2 top-24 -translate-x-1/2 w-[640px] max-w-full h-[300px] rounded-full bg-indigo-100/70 blur-[110px]" />
-        <div aria-hidden className="absolute inset-x-0 top-16 flex justify-center pointer-events-none"><NeuralConstellation className="w-[min(560px,100vw)] h-[440px] opacity-40" /></div>
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6">
           <Reveal className="text-center max-w-2xl mx-auto">
             <div className="text-[11px] tracking-[0.32em] text-indigo-600 font-semibold mb-4">WRITING</div>
@@ -98,7 +96,6 @@ export default function BlogIndex() {
           </div>
         </div>
       </section>
-      <ECGDivider label="Thanks for reading" />
       <Footer name={p.name} />
       <ChatWidget open={chat} setOpen={setChat} profile={p} />
     </main>
