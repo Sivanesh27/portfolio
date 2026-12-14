@@ -549,54 +549,6 @@ export function PageBackdrop() {
   )
 }
 
-/** Ring cursor that trails the pointer and grows over interactive elements. Mouse only. */
-export function CustomCursor() {
-  const fine = useFinePointer()
-  const reduce = useReducedMotion()
-  const [pos, setPos] = useState({ x: -100, y: -100 })
-  const [hover, setHover] = useState(false)
-  const [down, setDown] = useState(false)
-  const [shown, setShown] = useState(false)
-  useEffect(() => {
-    if (!fine || reduce) return
-    const move = (e) => {
-      setPos({ x: e.clientX, y: e.clientY })
-      setShown(true)
-      setHover(!!e.target?.closest?.('a,button,[role="button"],input,textarea,select,label'))
-    }
-    const leave = () => setShown(false)
-    const d = () => setDown(true)
-    const u = () => setDown(false)
-    window.addEventListener('pointermove', move, { passive: true })
-    document.addEventListener('pointerleave', leave)
-    window.addEventListener('pointerdown', d)
-    window.addEventListener('pointerup', u)
-    return () => {
-      window.removeEventListener('pointermove', move)
-      document.removeEventListener('pointerleave', leave)
-      window.removeEventListener('pointerdown', d)
-      window.removeEventListener('pointerup', u)
-    }
-  }, [fine, reduce])
-  if (!fine || reduce) return null
-  const size = hover ? 44 : 26
-  return (
-    <>
-      <motion.div
-        aria-hidden
-        className="pointer-events-none fixed left-0 top-0 z-[100] rounded-full border-2 border-indigo-500/60 mix-blend-multiply"
-        animate={{ x: pos.x - size / 2, y: pos.y - size / 2, width: size, height: size, opacity: shown ? 1 : 0, scale: down ? 0.8 : 1, backgroundColor: hover ? 'rgba(99,102,241,0.10)' : 'rgba(99,102,241,0)' }}
-        transition={{ type: 'spring', stiffness: 520, damping: 34, mass: 0.4 }}
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none fixed left-0 top-0 z-[100] h-1.5 w-1.5 rounded-full bg-indigo-600"
-        style={{ transform: `translate(${pos.x - 3}px, ${pos.y - 3}px)`, opacity: shown ? 1 : 0 }}
-      />
-    </>
-  )
-}
-
 /** Floating back-to-top button whose ring fills with scroll progress. */
 export function BackToTop() {
   const { scrollYProgress } = useScroll()
