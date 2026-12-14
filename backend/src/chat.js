@@ -233,9 +233,9 @@ export function buildKnowledge(d = {}) {
 const providers = () =>
   [
     { name: 'groq', url: 'https://api.groq.com/openai/v1/chat/completions', key: process.env.GROQ_API_KEY,
-      models: process.env.GROQ_MODELS || 'llama-3.3-70b-versatile,llama-3.1-8b-instant' },
+      models: process.env.GROQ_MODELS || 'openai/gpt-oss-120b,openai/gpt-oss-20b', extra: { reasoning_effort: 'low' } },
     { name: 'gemini', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', key: process.env.GEMINI_API_KEY,
-      models: process.env.GEMINI_MODELS || 'gemini-2.5-flash' },
+      models: process.env.GEMINI_MODELS || 'gemini-3.5-flash-lite' },
   ].filter((p) => p.key)
 
 function fullKnowledge(d = {}) {
@@ -276,9 +276,9 @@ async function streamLLM(messages, data, onDelta, outerSignal) {
         const res = await fetch(p.url, {
           method: 'POST', signal: ctrl.signal,
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${p.key}` },
-          body: JSON.stringify({ model, messages: full, temperature: 0.3, max_tokens: 800, stream: true }),
+          body: JSON.stringify({ model, messages: full, temperature: 0.3, max_tokens: 2000, stream: true, ...(p.extra || {}) }),
         })
-        if (!res.ok || !res.body) throw new Error(`${p.name}/${model} ${res.status}`)
+        if (!res.ok || !res.body) throw new Error(`${p.name}/${model} ${res.status} ${(await res.text().catch(() => '')).slice(0, 200)}`)
         const reader = res.body.getReader()
         const dec = new TextDecoder()
         let buf = ''
