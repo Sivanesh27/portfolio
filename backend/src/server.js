@@ -156,6 +156,16 @@ app.get('/api/portfolio', async (_req, res, next) => {
   } catch (e) { next(e) }
 })
 
+// Last-edit dates only (no content), for the frontend sitemap's <lastmod>.
+app.get('/api/sitemap-meta', async (_req, res, next) => {
+  try {
+    const docs = await Content.find({}, '_id updatedAt').lean()
+    const latest = (ids) => docs.filter((d) => ids.includes(d._id) && d.updatedAt).map((d) => d.updatedAt).sort((a, b) => b - a)[0] || null
+    res.set('Cache-Control', 'public, max-age=300')
+    res.json({ portfolio: latest(SECTIONS), resume: latest(['resume']) })
+  } catch (e) { next(e) }
+})
+
 app.post(
   '/api/auth/login',
   rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: 'draft-7', legacyHeaders: false }),
