@@ -1,17 +1,18 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { Github, ExternalLink, FileText, X, ChevronLeft, ChevronRight, ArrowUpRight, Star } from 'lucide-react'
-import { TiltCard, SectionHeading, Reveal } from './effects'
+import { TiltCard, SectionHeading, Reveal, EASE } from './effects'
 import { colorFor, alpha, iconFor } from '@/lib/theme'
 import { fileUrl } from '@/lib/api'
 
 const INITIAL = 6
 
 export default function Projects({ projects = [] }) {
+  const reduce = useReducedMotion()
   const items = useMemo(
-    () => projects.map((p, i) => ({ ...p, _color: colorFor(p, i), _i: i })),
+    () => (Array.isArray(projects) ? projects : []).filter(Boolean).map((p, i) => ({ ...p, _color: colorFor(p, i), _i: i })),
     [projects],
   )
   const cats = useMemo(() => ['All', ...Array.from(new Set(items.map((p) => p.category).filter(Boolean)))], [items])
@@ -23,48 +24,80 @@ export default function Projects({ projects = [] }) {
     .filter((p) => cat === 'All' || p.category === cat)
     .sort((a, b) => Number(!!b.featured) - Number(!!a.featured) || a._i - b._i)
   const visible = showAll ? filtered : filtered.slice(0, INITIAL)
+  const countFor = (c) => (c === 'All' ? items.length : items.filter((p) => p.category === c).length)
 
   return (
-    <section id="projects" className="relative py-20 md:py-28">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        <SectionHeading eyebrow="SELECTED WORK" title="Projects" accent="& Builds" sub="Click any card for the full story, screenshots and links." />
+    <section id="projects" className="relative py-20 md:py-28 overflow-hidden">
+      <div aria-hidden className="pointer-events-none absolute inset-0 dot-bg opacity-60" />
+      <div aria-hidden className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[min(900px,120vw)] h-72 rounded-full bg-gradient-to-r from-indigo-200/40 via-sky-200/30 to-teal-200/40 blur-3xl" />
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6">
+        <SectionHeading eyebrow="Selected work" title="Projects" highlight="& Builds" subtitle="Click any card for the full story, screenshots and links." />
 
-        <Reveal className="mb-8 -mx-4 px-4 overflow-x-auto no-scrollbar">
-          <div className="flex gap-2 w-max">
-            {cats.map((c) => (
-              <button
-                key={c}
-                onClick={() => { setCat(c); setShowAll(false) }}
-                className={`relative px-4 py-2 rounded-full text-sm whitespace-nowrap transition ${cat === c ? 'text-white font-semibold' : 'text-slate-500 hover:text-slate-900 glass'}`}
-              >
-                {cat === c && <motion.span layoutId="cat-pill" className="absolute inset-0 rounded-full bg-gradient-to-r from-indigo-600 to-teal-600" />}
-                <span className="relative">{c}</span>
-              </button>
-            ))}
-          </div>
-        </Reveal>
+        {cats.length > 1 && (
+          <Reveal className="mb-10 -mx-4 px-4 overflow-x-auto no-scrollbar">
+            <div role="tablist" aria-label="Filter projects by category" className="flex gap-1.5 w-max p-1.5 rounded-full glass-strong">
+              {cats.map((c) => {
+                const active = cat === c
+                return (
+                  <button
+                    key={c}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => { setCat(c); setShowAll(false) }}
+                    className={`relative px-4 py-2 rounded-full text-sm whitespace-nowrap transition-colors ${active ? 'text-white font-semibold' : 'text-slate-600 hover:text-slate-900'}`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="cat-pill"
+                        className="absolute inset-0 rounded-full bg-gradient-to-r from-indigo-600 via-sky-600 to-teal-600 shadow-lg shadow-indigo-500/25"
+                        transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 34 }}
+                      />
+                    )}
+                    <span className="relative inline-flex items-center gap-1.5">
+                      {c}
+                      <span className={`text-[10px] tabular-nums px-1.5 rounded-full ${active ? 'bg-white/25' : 'bg-slate-100 text-slate-500'}`}>{countFor(c)}</span>
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+          </Reveal>
+        )}
 
-        <motion.div layout className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 grid-flow-dense">
+        <motion.div layout={!reduce} className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 grid-flow-dense">
           <AnimatePresence mode="popLayout">
-            {visible.map((p) => (
-              <motion.div
-                key={p.name + p._i}
-                layout
-                initial={{ opacity: 0, y: 24 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.96 }}
-                transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-                className={p.featured && cat === 'All' && p === visible[0] ? 'sm:col-span-2' : ''}
-              >
-                <ProjectCard p={p} wide={p.featured && cat === 'All' && p === visible[0]} onOpen={() => setOpen(p)} />
-              </motion.div>
-            ))}
+            {visible.map((p, i) => {
+              const wide = !!p.featured && cat === 'All' && i < 2
+              return (
+                <motion.div
+                  key={(p.name || '') + p._i}
+                  layout={!reduce}
+                  initial={reduce ? { opacity: 0 } : { opacity: 0, y: 28, scale: 0.98 }}
+                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                  viewport={{ once: true, margin: '-60px' }}
+                  exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.94, transition: { duration: 0.2 } }}
+                  transition={{ duration: 0.55, ease: EASE, delay: reduce ? 0 : (i % 3) * 0.07 }}
+                  className={`min-w-0 ${wide ? 'sm:col-span-2' : ''}`}
+                >
+                  <ProjectCard p={p} wide={wide} reduce={reduce} onOpen={() => setOpen(p)} />
+                </motion.div>
+              )
+            })}
           </AnimatePresence>
         </motion.div>
 
+        {filtered.length === 0 && (
+          <p className="text-center text-slate-500 py-10">No projects in this category yet.</p>
+        )}
+
         {filtered.length > INITIAL && (
-          <div className="mt-10 text-center">
-            <button onClick={() => setShowAll((v) => !v)} className="px-6 py-3 rounded-full glass text-sm font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition">
+          <div className="mt-12 text-center">
+            <button
+              type="button"
+              onClick={() => setShowAll((v) => !v)}
+              className="gradient-border gradient-border-hover relative px-6 py-3 rounded-full glass text-sm font-semibold text-slate-700 hover:text-slate-900 transition active:scale-95"
+            >
               {showAll ? 'Show fewer' : `Show all ${filtered.length} projects`}
             </button>
           </div>
@@ -76,67 +109,107 @@ export default function Projects({ projects = [] }) {
   )
 }
 
-function ProjectCard({ p, wide, onOpen }) {
+function ProjectCard({ p, wide, reduce, onOpen }) {
   const Icon = iconFor(p)
   const cover = p.images?.[0]
+  const tech = Array.isArray(p.tech) ? p.tech : []
+  const max = wide ? 7 : 4
+  const links = [
+    p.github && { href: p.github, label: 'Source code', icon: Github },
+    p.demo && { href: p.demo, label: 'Live demo', icon: ExternalLink },
+    p.paper && { href: p.paper, label: 'Paper', icon: FileText },
+  ].filter(Boolean)
+  const stop = (e) => e.stopPropagation()
+
   return (
     <TiltCard
       color={p._color}
       onClick={onOpen}
       role="button"
       tabIndex={0}
-      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onOpen())}
-      className="h-full cursor-pointer overflow-hidden flex flex-col focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+      aria-label={`${p.name || 'Project'}: open details`}
+      onKeyDown={(e) => e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onOpen())}
+      className="h-full cursor-pointer overflow-hidden flex flex-col border border-slate-200/80 shadow-sm hover:shadow-xl transition-shadow duration-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
     >
-      <div className={`relative overflow-hidden ${wide ? 'h-48 sm:h-56' : 'h-40'}`} style={{ background: `linear-gradient(135deg, ${alpha(p._color, 0.22)}, ${alpha(p._color, 0.03)} 70%)` }}>
+      <div className={`relative overflow-hidden ${wide ? 'h-48 sm:h-60' : 'h-40'}`} style={{ background: `linear-gradient(135deg, ${alpha(p._color, 0.24)}, ${alpha(p._color, 0.03)} 70%)` }}>
         {cover ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={fileUrl(cover)} alt={p.name} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+          <img src={fileUrl(cover)} alt={p.name || 'Project cover'} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
         ) : (
           <>
-            <div aria-hidden className="absolute inset-0 grid-bg opacity-70" />
-            <Icon aria-hidden className="absolute -right-4 -bottom-6 opacity-[0.12] group-hover:opacity-20 group-hover:scale-110 transition duration-700" size={wide ? 190 : 150} style={{ color: p._color }} />
+            <div aria-hidden className="absolute inset-0 grid-bg opacity-70 fade-mask-radial" />
+            <Icon aria-hidden className="absolute -right-4 -bottom-6 opacity-[0.12] group-hover:opacity-20 group-hover:scale-110 group-hover:-rotate-6 transition duration-700" size={wide ? 190 : 150} style={{ color: p._color }} />
             <div className="absolute left-5 bottom-4">
-              <div className="text-3xl sm:text-4xl font-black" style={{ color: p._color }}>{p.metric}</div>
+              <div className="text-3xl sm:text-4xl font-black tracking-tight" style={{ color: p._color }}>{p.metric}</div>
               <div className="text-xs text-slate-500">{p.metricLabel}</div>
             </div>
           </>
         )}
+        <div aria-hidden className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-white/40 to-transparent" />
         <div className="absolute top-3 left-3 right-3 flex items-start justify-between gap-2">
-          <span className="w-9 h-9 rounded-xl grid place-items-center backdrop-blur-md" style={{ background: alpha('#FFFFFF', 0.9), color: p._color }}>
-            <Icon size={18} />
-          </span>
+          <motion.span
+            className="w-10 h-10 rounded-xl grid place-items-center backdrop-blur-md shadow-sm"
+            style={{ background: alpha('#FFFFFF', 0.9), color: p._color }}
+            whileHover={reduce ? undefined : { rotate: -8, scale: 1.12 }}
+            transition={{ type: 'spring', stiffness: 400, damping: 15 }}
+          >
+            <Icon size={18} aria-hidden />
+          </motion.span>
           {p.featured && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-1 rounded-full bg-white/85 shadow backdrop-blur-md text-amber-600">
-              <Star size={11} fill="currentColor" /> Featured
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-1 rounded-full bg-white/90 shadow backdrop-blur-md text-amber-600">
+              <Star size={11} fill="currentColor" aria-hidden /> Featured
             </span>
           )}
         </div>
       </div>
 
-      <div className="relative p-5 flex flex-col flex-1">
-        {p.badge && (
-          <span className="self-start text-[11px] font-semibold px-2.5 py-1 rounded-full mb-3" style={{ color: p._color, background: alpha(p._color, 0.1), border: `1px solid ${alpha(p._color, 0.25)}` }}>
-            {p.badge}
-          </span>
-        )}
-        <h3 className="text-lg font-bold text-slate-900 leading-snug">{p.name}</h3>
-        <p className="text-sm mt-0.5" style={{ color: p._color }}>{p.subtitle}</p>
-        <p className="mt-3 text-sm text-slate-500 leading-relaxed line-clamp-3">{p.description}</p>
-        <div className="mt-4 flex flex-wrap gap-1.5">
-          {(p.tech || []).slice(0, wide ? 7 : 4).map((t) => (
-            <span key={t} className="text-[11px] px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200 text-slate-500">{t}</span>
-          ))}
+      <div className="relative p-5 sm:p-6 flex flex-col flex-1">
+        <div className="flex flex-wrap items-center gap-2 mb-3 empty:hidden">
+          {p.badge && (
+            <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full" style={{ color: p._color, background: alpha(p._color, 0.1), border: `1px solid ${alpha(p._color, 0.25)}` }}>
+              {p.badge}
+            </span>
+          )}
+          {p.category && (
+            <span className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-500">{p.category}</span>
+          )}
         </div>
-        <div className="mt-auto pt-5 flex items-center justify-between text-sm">
-          <span className="inline-flex items-center gap-1 text-slate-600 group-hover:text-slate-900 transition">
-            Details <ArrowUpRight size={15} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+        <h3 className={`${wide ? 'text-xl sm:text-2xl' : 'text-lg'} font-bold tracking-tight text-slate-900 leading-snug break-words`}>{p.name}</h3>
+        {p.subtitle && <p className="text-sm mt-0.5 font-medium" style={{ color: p._color }}>{p.subtitle}</p>}
+        <p className={`mt-3 text-sm text-slate-500 leading-relaxed ${wide ? 'line-clamp-4' : 'line-clamp-3'}`}>{p.description}</p>
+        {tech.length > 0 && (
+          <div className="mt-4 flex flex-wrap gap-1.5">
+            {tech.slice(0, max).map((t) => (
+              <span key={t} className="text-[11px] px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200 text-slate-600 transition-colors duration-300 group-hover:border-[color:var(--accent-line)] group-hover:bg-[color:var(--accent-soft)]">{t}</span>
+            ))}
+            {tech.length > max && (
+              <span className="text-[11px] px-2 py-0.5 rounded-md text-slate-400">+{tech.length - max}</span>
+            )}
+          </div>
+        )}
+        <div className="mt-auto pt-5 flex items-center justify-between gap-3 text-sm">
+          <span className="inline-flex items-center gap-1 font-medium text-slate-600 group-hover:text-slate-900 transition">
+            Details <ArrowUpRight size={15} aria-hidden className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
           </span>
-          <span className="flex gap-3 text-slate-400">
-            {p.github && <Github size={16} />}
-            {p.demo && <ExternalLink size={16} />}
-            {p.paper && <FileText size={16} />}
-          </span>
+          {links.length > 0 && (
+            <span className="flex gap-1 transition-all duration-300 sm:opacity-70 sm:translate-y-0.5 group-hover:opacity-100 group-hover:translate-y-0 focus-within:opacity-100 focus-within:translate-y-0">
+              {links.map((l) => (
+                <a
+                  key={l.label}
+                  href={l.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${l.label} for ${p.name || 'project'} (opens in new tab)`}
+                  title={l.label}
+                  onClick={stop}
+                  onKeyDown={stop}
+                  className="p-1.5 rounded-lg text-slate-500 hover:text-[color:var(--accent)] hover:bg-[color:var(--accent-soft)] transition-colors"
+                >
+                  <l.icon size={16} aria-hidden />
+                </a>
+              ))}
+            </span>
+          )}
         </div>
       </div>
     </TiltCard>
@@ -176,8 +249,8 @@ function ProjectModal({ p, onClose }) {
         initial={{ y: 60, opacity: 0, scale: 0.98 }}
         animate={{ y: 0, opacity: 1, scale: 1 }}
         exit={{ y: 40, opacity: 0 }}
-        transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-        className="relative w-full sm:max-w-3xl max-h-[92svh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white border border-slate-200 shadow-2xl"
+        transition={{ duration: 0.4, ease: EASE }}
+        className="relative w-full sm:max-w-3xl overscroll-contain max-h-[92svh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white border border-slate-200 shadow-2xl"
       >
         <button onClick={onClose} aria-label="Close" className="absolute top-3 right-3 z-20 p-2 rounded-full bg-white/85 shadow backdrop-blur text-slate-700 hover:text-slate-900">
           <X size={20} />
@@ -229,7 +302,7 @@ function ProjectModal({ p, onClose }) {
                   href={l.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition ${l.primary ? 'text-white bg-gradient-to-r from-indigo-600 to-teal-600' : 'glass text-slate-700 hover:bg-slate-100'}`}
+                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition ${l.primary ? 'btn-gradient shine' : 'glass text-slate-700 hover:bg-slate-100'}`}
                 >
                   <l.icon size={15} /> {l.label}
                 </a>

@@ -1,10 +1,11 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { Sparkles, X, ArrowUp, RotateCcw, Square, Copy, Check, RefreshCw, Maximize2, Minimize2 } from 'lucide-react'
 import { API_URL, fileUrl } from '@/lib/api'
 import Markdown from './Markdown'
+import { EASE } from './effects'
 
 const STORE = 'portfolio-chat-v2'
 
@@ -18,24 +19,26 @@ const suggestions = (n) => [
 ]
 
 function Bubble({ m, last, busy, onCopy, onRegen, copied }) {
+  const reduce = useReducedMotion()
   if (m.role === 'user') {
     return (
       <div className="flex justify-end">
-        <div className="max-w-[85%] px-4 py-2.5 rounded-2xl rounded-br-md bg-gradient-to-r from-indigo-600 to-teal-600 text-white whitespace-pre-wrap break-words">{m.content}</div>
+        <div className="max-w-[85%] px-4 py-2.5 rounded-2xl rounded-br-md bg-gradient-to-br from-indigo-600 via-sky-600 to-teal-600 text-white shadow-[0_8px_20px_-10px_rgba(79,70,229,0.6)] whitespace-pre-wrap break-words">{m.content}</div>
       </div>
     )
   }
   const streaming = last && busy
+  const reduce = useReducedMotion()
   return (
     <div className="group flex gap-2.5">
-      <span className="mt-0.5 w-7 h-7 shrink-0 rounded-full grid place-items-center bg-gradient-to-br from-indigo-600 to-teal-600 text-white"><Sparkles size={14} /></span>
+      <span className="mt-0.5 w-7 h-7 shrink-0 rounded-full grid place-items-center bg-gradient-to-br from-indigo-600 via-sky-600 to-teal-600 text-white shadow-md shadow-indigo-500/25 ring-2 ring-white"><Sparkles size={14} /></span>
       <div className="min-w-0 flex-1">
-        <div className="text-slate-700">
+        <div className={`text-slate-700 ${m.content ? 'px-4 py-2.5 rounded-2xl rounded-tl-md bg-white border border-slate-200/80 shadow-sm' : ''}`}>
           {m.content ? <Markdown text={m.content} /> : null}
           {streaming && (
             m.content
               ? <span className="inline-block w-2 h-4 -mb-0.5 ml-0.5 bg-indigo-500 animate-pulse rounded-sm" />
-              : <div className="flex gap-1.5 py-2">{[0, 1, 2].map((d) => <motion.span key={d} className="w-1.5 h-1.5 rounded-full bg-indigo-500" animate={{ y: [0, -5, 0] }} transition={{ repeat: Infinity, duration: 0.8, delay: d * 0.15 }} />)}</div>
+              : <div role="status" aria-label="Assistant is typing" className="inline-flex items-center gap-1.5 px-4 py-3 rounded-2xl rounded-tl-md bg-white border border-slate-200/80 shadow-sm">{[0, 1, 2].map((d) => <motion.span key={d} className="w-2 h-2 rounded-full bg-gradient-to-br from-indigo-500 to-teal-500" animate={reduce ? { opacity: [0.4, 1, 0.4] } : { y: [0, -5, 0], opacity: [0.5, 1, 0.5] }} transition={{ repeat: Infinity, duration: 0.9, delay: d * 0.15, ease: 'easeInOut' }} />)}</div>
           )}
         </div>
         {!streaming && m.content && !m.hello && (
@@ -61,6 +64,7 @@ export default function ChatWidget({ open, setOpen, profile = {} }) {
   const inputRef = useRef(null)
   const abortRef = useRef(null)
   const stick = useRef(true)
+  const reduce = useReducedMotion()
 
   // Keep the conversation for this browser tab.
   useEffect(() => {
@@ -150,46 +154,63 @@ export default function ChatWidget({ open, setOpen, profile = {} }) {
     <>
       <AnimatePresence>
         {!open && (
-          <motion.button
-            initial={{ scale: 0, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0, opacity: 0 }}
-            whileHover={{ scale: 1.06 }}
-            whileTap={{ scale: 0.94 }}
-            onClick={() => setOpen(true)}
-            aria-label="Open AI assistant"
-            className="fixed z-[75] bottom-5 right-5 sm:bottom-7 sm:right-7 h-14 pl-4 pr-5 rounded-full inline-flex items-center gap-2 font-semibold text-sm text-white bg-gradient-to-r from-indigo-600 to-teal-600 shadow-[0_10px_30px_-8px_rgba(79,70,229,0.55)]"
+          <motion.div
+            key="launcher"
+            initial={reduce ? { opacity: 0 } : { scale: 0.4, opacity: 0, y: 20 }}
+            animate={{ scale: 1, opacity: 1, y: 0 }}
+            exit={reduce ? { opacity: 0 } : { scale: 0.4, opacity: 0, y: 20 }}
+            transition={reduce ? { duration: 0.15 } : { type: 'spring', stiffness: 380, damping: 24 }}
+            className="group fixed z-[75] bottom-5 right-5 sm:bottom-7 sm:right-7"
           >
-            <span className="absolute inset-0 rounded-full animate-ping bg-indigo-400/30 pointer-events-none" style={{ animationDuration: '2.5s' }} />
-            <Sparkles size={18} /> <span className="hidden sm:inline">Ask my AI</span><span className="sm:hidden">AI</span>
-          </motion.button>
+            <span role="tooltip" className="pointer-events-none absolute right-0 bottom-full mb-3 hidden sm:block whitespace-nowrap rounded-xl glass-strong px-3 py-1.5 text-xs font-medium text-slate-700 opacity-0 translate-y-1 transition duration-200 group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0">
+              Ask about {first}&apos;s work
+            </span>
+            <span aria-hidden="true" className="absolute inset-0 rounded-full animate-ping motion-reduce:animate-none bg-indigo-400/30 pointer-events-none" style={{ animationDuration: '2.5s' }} />
+            <span aria-hidden="true" className="absolute -inset-1 rounded-full bg-gradient-to-r from-indigo-500 via-sky-500 to-teal-500 opacity-40 blur-md animate-pulse-soft motion-reduce:animate-none pointer-events-none" />
+            <motion.button
+              whileHover={reduce ? undefined : { scale: 1.06, y: -2 }}
+              whileTap={reduce ? undefined : { scale: 0.94 }}
+              transition={{ type: 'spring', stiffness: 400, damping: 18 }}
+              onClick={() => setOpen(true)}
+              aria-label="Open AI assistant"
+              className="relative h-14 pl-4 pr-5 rounded-full inline-flex items-center gap-2 font-semibold text-sm btn-gradient shine"
+            >
+              <span aria-hidden="true" className="relative grid place-items-center"><Sparkles size={18} className={reduce ? '' : 'transition-transform duration-500 group-hover:rotate-12'} /></span>
+              <span className="relative hidden sm:inline">Ask my AI</span><span className="relative sm:hidden">AI</span>
+              <span aria-hidden="true" className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-white" />
+            </motion.button>
+          </motion.div>
         )}
       </AnimatePresence>
 
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={{ opacity: 0, y: 30, scale: 0.97 }}
+            key="panel"
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 40, scale: 0.92 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 30, scale: 0.97 }}
-            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, y: 40, scale: 0.92 }}
+            transition={reduce ? { duration: 0.15 } : { type: 'spring', stiffness: 320, damping: 30, mass: 0.9 }}
+            style={{ transformOrigin: 'bottom right' }}
             role="dialog"
             aria-label="AI assistant"
-            className={`fixed z-[90] inset-0 sm:inset-auto sm:bottom-6 sm:right-6 sm:max-h-[calc(100svh-48px)] flex flex-col sm:rounded-3xl overflow-hidden bg-white/95 backdrop-blur-2xl border border-slate-200 shadow-2xl transition-[width,height] duration-300 ${big ? 'sm:w-[min(760px,calc(100vw-48px))] sm:h-[calc(100svh-48px)]' : 'sm:w-[420px] sm:h-[640px]'}`}
+            className={`fixed z-[90] inset-0 sm:inset-auto sm:bottom-6 sm:right-6 sm:max-h-[calc(100svh-48px)] flex flex-col sm:rounded-3xl overflow-hidden bg-[#FAFAF8]/95 backdrop-blur-2xl border border-slate-200/80 shadow-[0_30px_80px_-20px_rgba(15,23,42,0.35)] transition-[width,height] duration-300 ${big ? 'sm:w-[min(760px,calc(100vw-48px))] sm:h-[calc(100svh-48px)]' : 'sm:w-[420px] sm:h-[640px]'}`}
           >
-            <div className="flex items-center gap-3 px-4 py-3 border-b border-slate-200 bg-gradient-to-r from-indigo-50 to-teal-50">
-              <div className="relative">
+            <div className="relative overflow-hidden flex items-center gap-3 px-4 py-3 pt-[max(12px,env(safe-area-inset-top))] text-white bg-gradient-to-r from-indigo-600 via-sky-600 to-teal-600 animate-gradient motion-reduce:animate-none" style={{ backgroundSize: '200% 200%' }}>
+              <span aria-hidden="true" className="absolute inset-0 noise opacity-40 pointer-events-none" />
+              <span aria-hidden="true" className="absolute -top-10 -right-6 w-32 h-32 rounded-full bg-white/15 blur-2xl pointer-events-none" />
+              <div className="relative shrink-0">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={fileUrl(profile.photo) || '/profile.jpeg'} alt="" className="w-10 h-10 rounded-full object-cover object-top border border-slate-200" />
-                <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-white" />
+                <img src={fileUrl(profile.photo) || '/profile.jpeg'} alt="" className="w-10 h-10 rounded-full object-cover object-top ring-2 ring-white/70" />
+                <span aria-hidden="true" className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-white" />
               </div>
-              <div className="flex-1 min-w-0">
-                <div className="font-semibold text-slate-900 text-sm">{first}&apos;s AI Assistant</div>
-                <div className="text-[11px] text-slate-400 truncate">{busy ? 'Typing…' : 'Portfolio, resume, blog & general questions'}</div>
+              <div className="relative flex-1 min-w-0">
+                <div className="font-semibold text-sm truncate">{first}&apos;s AI Assistant</div>
+                <div className="text-[11px] text-white/85 truncate" aria-live="polite">{busy ? 'Typing…' : 'Portfolio, resume, blog & general questions'}</div>
               </div>
-              <button onClick={() => setBig((v) => !v)} aria-label={big ? 'Smaller' : 'Larger'} title={big ? 'Smaller' : 'Larger'} className="hidden sm:inline-flex p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100">{big ? <Minimize2 size={16} /> : <Maximize2 size={16} />}</button>
-              <button onClick={reset} aria-label="New chat" title="New chat" className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100"><RotateCcw size={16} /></button>
-              <button onClick={() => setOpen(false)} aria-label="Close" className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100"><X size={18} /></button>
+              <button onClick={() => setBig((v) => !v)} aria-label={big ? 'Smaller' : 'Larger'} title={big ? 'Smaller' : 'Larger'} className="relative hidden sm:inline-flex p-2 rounded-lg text-white/85 hover:text-white hover:bg-white/15 transition">{big ? <Minimize2 size={16} /> : <Maximize2 size={16} />}</button>
+              <button onClick={reset} aria-label="New chat" title="New chat" className="relative p-2 rounded-lg text-white/85 hover:text-white hover:bg-white/15 transition"><RotateCcw size={16} /></button>
+              <button onClick={() => setOpen(false)} aria-label="Close" className="relative p-2 rounded-lg text-white/85 hover:text-white hover:bg-white/15 transition"><X size={18} /></button>
             </div>
 
             <div
@@ -199,15 +220,30 @@ export default function ChatWidget({ open, setOpen, profile = {} }) {
             >
               <div className={big ? 'max-w-2xl mx-auto space-y-5' : 'space-y-5'}>
                 {msgs.map((m, i) => (
-                  <motion.div key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
+                  <motion.div key={i} initial={reduce ? false : { opacity: 0, y: 12, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.35, ease: EASE }} style={{ transformOrigin: m.role === 'user' ? 'bottom right' : 'top left' }}>
                     <Bubble m={m} last={i === msgs.length - 1} busy={busy} copied={copied === i} onCopy={() => copy(i)} onRegen={regen} />
                   </motion.div>
                 ))}
                 {msgs.length === 1 && !busy && (
-                  <div className="flex flex-wrap gap-2 pl-9">
-                    {suggestions(first).map((s) => (
-                      <button key={s} onClick={() => send(s)} className="text-xs px-3 py-1.5 rounded-full border border-indigo-200 text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition text-left">{s}</button>
-                    ))}
+                  <div className="pl-9">
+                    <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Try asking</p>
+                    <div className="flex flex-wrap gap-2">
+                      {suggestions(first).map((s, k) => (
+                        <motion.button
+                          key={s}
+                          type="button"
+                          initial={reduce ? false : { opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: 0.15 + k * 0.05, duration: 0.3, ease: EASE }}
+                          whileHover={reduce ? undefined : { y: -2 }}
+                          whileTap={reduce ? undefined : { scale: 0.96 }}
+                          onClick={() => send(s)}
+                          className="text-xs px-3 py-1.5 rounded-full border border-indigo-200 text-indigo-700 bg-white hover:bg-indigo-50 hover:border-indigo-300 hover:shadow-sm transition-colors text-left max-w-full break-words"
+                        >
+                          {s}
+                        </motion.button>
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>
@@ -228,7 +264,7 @@ export default function ChatWidget({ open, setOpen, profile = {} }) {
                 {busy ? (
                   <button type="button" onClick={stop} aria-label="Stop" title="Stop" className="w-9 h-9 shrink-0 grid place-items-center rounded-xl bg-slate-900 text-white"><Square size={13} fill="currentColor" /></button>
                 ) : (
-                  <button type="submit" disabled={!input.trim()} aria-label="Send" className="w-9 h-9 shrink-0 grid place-items-center rounded-xl text-white bg-gradient-to-r from-indigo-600 to-teal-600 disabled:opacity-35 transition"><ArrowUp size={17} /></button>
+                  <button type="submit" disabled={!input.trim()} aria-label="Send" className="w-9 h-9 shrink-0 grid place-items-center rounded-xl text-white bg-gradient-to-br from-indigo-600 via-sky-600 to-teal-600 shadow-md shadow-indigo-500/25 enabled:hover:scale-105 enabled:active:scale-95 disabled:opacity-35 disabled:shadow-none transition"><ArrowUp size={17} /></button>
                 )}
               </div>
               <p className="mt-1.5 text-center text-[10.5px] text-slate-400">AI can make mistakes. Enter to send · Shift+Enter for a new line</p>

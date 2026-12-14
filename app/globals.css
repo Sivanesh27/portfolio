@@ -88,13 +88,180 @@
 .animate-spin-slow { animation: spin-slow 14s linear infinite; }
 .animate-marquee { animation: marquee 40s linear infinite; }
 
-::-webkit-scrollbar { width: 6px; height: 6px; }
+@keyframes marquee-reverse { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+@keyframes aurora-1 { 0%,100% { transform: translate3d(0,0,0) scale(1); } 33% { transform: translate3d(12%,8%,0) scale(1.12); } 66% { transform: translate3d(-6%,14%,0) scale(0.94); } }
+@keyframes aurora-2 { 0%,100% { transform: translate3d(0,0,0) scale(1); } 33% { transform: translate3d(-14%,-6%,0) scale(0.92); } 66% { transform: translate3d(8%,-12%,0) scale(1.1); } }
+@keyframes aurora-3 { 0%,100% { transform: translate3d(0,0,0) scale(1.05); } 50% { transform: translate3d(-10%,10%,0) scale(0.9); } }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@keyframes shine-sweep { from { transform: translateX(-120%) skewX(-20deg); } to { transform: translateX(220%) skewX(-20deg); } }
+@keyframes pulse-soft { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.7; transform: scale(0.97); } }
+@keyframes spin-border { to { --gb-angle: 360deg; } }
+.animate-marquee-reverse { animation: marquee-reverse 40s linear infinite; }
+.animate-float-slow { animation: float 8s ease-in-out infinite; }
+.animate-pulse-soft { animation: pulse-soft 3s ease-in-out infinite; }
+.animate-gradient { background-size: 200% 200%; animation: gradient-x 6s ease infinite; }
+
+/* ---------- Motion toolkit (components/site/effects.jsx) ---------- */
+
+/* Spotlight border that follows the pointer on .tilt-card (TiltCard). */
+.tilt-ring {
+  opacity: 0;
+  transition: opacity .35s;
+  padding: 1px;
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 0%), var(--accent, #4F46E5), transparent 65%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.tilt-card:hover .tilt-ring { opacity: 1; }
+
+/* Aurora: soft drifting gradient blobs (Aurora component). Paused offscreen. */
+.aurora-blob {
+  position: absolute;
+  width: max(340px, 55%);
+  aspect-ratio: 1 / 1;
+  border-radius: 9999px;
+  will-change: transform;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+.aurora-blob-1 { top: -22%; left: -14%; animation-name: aurora-1; animation-duration: 22s; }
+.aurora-blob-2 { top: 10%; right: -18%; animation-name: aurora-2; animation-duration: 26s; }
+.aurora-blob-3 { bottom: -28%; left: 20%; animation-name: aurora-3; animation-duration: 30s; }
+.aurora[data-active="false"] .aurora-blob { animation-play-state: paused; }
+
+/* Fine film-grain overlay. Put on an absolutely positioned aria-hidden layer. */
+.noise {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  opacity: 0.06;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+/* Dotted background pattern (alternative to .grid-bg). */
+.dot-bg {
+  background-image: radial-gradient(rgba(15,23,42,0.09) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse at center, black 35%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse at center, black 35%, transparent 78%);
+}
+
+/* 1px gradient border via a masked ::before. Element gets position:relative.
+   Override colours with --gb (any background value). */
+.gradient-border { position: relative; isolation: isolate; }
+.gradient-border::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: var(--gb-width, 1px);
+  border-radius: inherit;
+  background: var(--gb, linear-gradient(120deg, #4F46E5, #0284C7, #0D9488));
+  background-size: 200% 200%;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+  z-index: -1;
+}
+.gradient-border-animated::before { animation: gradient-x 6s ease infinite; }
+.gradient-border-hover::before { opacity: 0; transition: opacity .35s; }
+.gradient-border-hover:hover::before, .gradient-border-hover:focus-within::before { opacity: 1; }
+
+/* Light sweep across an element on hover (buttons, cards). Uses ::after. */
+.shine { position: relative; overflow: hidden; }
+.shine::after {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0; left: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
+  transform: translateX(-120%) skewX(-20deg);
+  pointer-events: none;
+}
+.shine:hover::after, .shine:focus-visible::after { animation: shine-sweep .9s cubic-bezier(.16,1,.3,1); }
+
+/* Moving highlight: on a block = loading skeleton / sheen; .text-shimmer for text. */
+.shimmer {
+  background: linear-gradient(90deg, rgba(241,245,249,1) 0%, rgba(226,232,240,1) 40%, rgba(241,245,249,1) 80%);
+  background-size: 200% 100%;
+  animation: shimmer 1.8s linear infinite;
+}
+.text-shimmer {
+  background: linear-gradient(90deg, #0F172A 0%, #0F172A 40%, #6366F1 50%, #0F172A 60%, #0F172A 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer 4s linear infinite;
+}
+.text-gradient-static {
+  background: linear-gradient(120deg, #4F46E5 0%, #0284C7 50%, #0D9488 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Primary call-to-action: animated brand gradient + coloured shadow. */
+.btn-gradient {
+  color: #fff;
+  background-image: linear-gradient(120deg, #4F46E5, #0284C7, #0D9488, #4F46E5);
+  background-size: 300% 100%;
+  background-position: 0% 50%;
+  box-shadow: 0 10px 30px -10px rgba(79,70,229,0.55), inset 0 1px 0 rgba(255,255,255,0.18);
+  transition: background-position .6s ease, box-shadow .3s ease, transform .2s ease;
+}
+.btn-gradient:hover { background-position: 100% 50%; box-shadow: 0 16px 40px -12px rgba(2,132,199,0.6), inset 0 1px 0 rgba(255,255,255,0.2); }
+.btn-gradient:active { transform: scale(0.98); }
+
+/* Stronger frosted panel than .glass. */
+.glass-strong {
+  background: rgba(255,255,255,0.6);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgba(255,255,255,0.7);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.8) inset, 0 20px 50px -24px rgba(15,23,42,0.22);
+}
+
+/* Marquee (Marquee component) */
+.marquee {
+  position: relative;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.marquee-track { display: flex; width: max-content; animation: marquee 40s linear infinite; will-change: transform; }
+.marquee-track.marquee-reverse { animation-name: marquee-reverse; }
+.marquee-group { display: flex; flex-shrink: 0; align-items: center; }
+.marquee-pause:hover .marquee-track, .marquee-pause:focus-within .marquee-track { animation-play-state: paused; }
+
+/* Edge fade masks */
+.fade-mask-x { mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+.fade-mask-y { mask-image: linear-gradient(180deg, transparent, #000 10%, #000 90%, transparent); -webkit-mask-image: linear-gradient(180deg, transparent, #000 10%, #000 90%, transparent); }
+.fade-mask-b { mask-image: linear-gradient(180deg, #000 60%, transparent); -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent); }
+.fade-mask-radial { mask-image: radial-gradient(ellipse at center, #000 40%, transparent 75%); -webkit-mask-image: radial-gradient(ellipse at center, #000 40%, transparent 75%); }
+
+/* Section rhythm helper: hairline gradient divider. */
+.divider-gradient { height: 1px; background: linear-gradient(90deg, transparent, rgba(79,70,229,0.35), rgba(13,148,136,0.35), transparent); }
+
+/* Keyboard focus ring for links/buttons (utilities like focus-visible:outline-none still win). */
+a:focus-visible, button:focus-visible, [role="button"]:focus-visible, summary:focus-visible {
+  outline: 2px solid #4F46E5;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+html { scrollbar-color: #A5B4FC #F1F5F9; scrollbar-width: thin; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: #F1F5F9; }
-::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #4F46E5, #0D9488); border-radius: 6px; }
+::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #4F46E5, #0284C7, #0D9488); border-radius: 8px; border: 2px solid #F1F5F9; }
+::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #4338CA, #0369A1, #0F766E); }
 ::selection { background: rgba(79, 70, 229, 0.18); color: #0F172A; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  .aurora-blob, .marquee-track, .shine::after { animation: none !important; }
+  .marquee { overflow-x: auto; }
 }
 
 /* ---------- Resume document (screen + print) ---------- */
