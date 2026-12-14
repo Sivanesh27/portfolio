@@ -2,7 +2,7 @@
 
 import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowRight, Github, Linkedin, Mail, MapPin, Sparkles, FileDown, ChevronDown } from 'lucide-react'
-import { ParticleField, Typewriter, Aurora, Magnetic, Counter, EASE } from './effects'
+import { ParticleField, Typewriter, Aurora, Magnetic, Counter, LiveClock, EASE } from './effects'
 import { fileUrl } from '@/lib/api'
 
 const ease = EASE
@@ -174,6 +174,7 @@ export default function Hero({ profile = {}, stats = [], resumeUrl, onAsk }) {
               <>
                 <span aria-hidden className="w-px h-4 bg-slate-300" />
                 <span className="inline-flex items-center gap-1.5 text-xs"><MapPin size={13} />{p.location}</span>
+                <LiveClock className="hidden sm:inline-flex text-xs text-slate-500" />
               </>
             )}
           </motion.div>

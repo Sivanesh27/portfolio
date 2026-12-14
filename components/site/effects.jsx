@@ -269,7 +269,7 @@ export function SectionHeading({
             <span className="absolute inline-flex h-full w-full rounded-full bg-gradient-to-r from-indigo-500 to-teal-500 opacity-60 animate-ping" />
             <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-gradient-to-r from-indigo-600 to-teal-500" />
           </span>
-          {eyebrow}
+          {typeof eyebrow === 'string' ? <ScrambleText text={eyebrow} /> : eyebrow}
         </motion.div>
       )}
       <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-[1.08] text-slate-900 text-balance break-words">
@@ -528,5 +528,149 @@ export function ScrollLine({ className = '', style }) {
         style={{ scaleY: reduce ? 1 : scaleY }}
       />
     </div>
+  )
+}
+
+/* ------------------------------------------------------------------ extras */
+
+/** Fixed, page-wide animated backdrop: drifting colour blobs + faint dot grid. */
+export function PageBackdrop() {
+  const reduce = useReducedMotion()
+  const { scrollYProgress } = useScroll()
+  const y1 = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -220])
+  const y2 = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 260])
+  return (
+    <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+      <motion.div style={{ y: y1 }} className="absolute -top-40 -left-32 h-[34rem] w-[34rem] rounded-full bg-indigo-300/25 blur-[110px] backdrop-blob" />
+      <motion.div style={{ y: y2 }} className="absolute top-1/3 -right-40 h-[30rem] w-[30rem] rounded-full bg-sky-300/20 blur-[110px] backdrop-blob [animation-delay:-6s]" />
+      <motion.div style={{ y: y1 }} className="absolute bottom-[-12rem] left-1/4 h-[28rem] w-[28rem] rounded-full bg-teal-300/20 blur-[110px] backdrop-blob [animation-delay:-12s]" />
+      <div className="absolute inset-0 dot-grid opacity-[0.35]" />
+    </div>
+  )
+}
+
+/** Ring cursor that trails the pointer and grows over interactive elements. Mouse only. */
+export function CustomCursor() {
+  const fine = useFinePointer()
+  const reduce = useReducedMotion()
+  const [pos, setPos] = useState({ x: -100, y: -100 })
+  const [hover, setHover] = useState(false)
+  const [down, setDown] = useState(false)
+  const [shown, setShown] = useState(false)
+  useEffect(() => {
+    if (!fine || reduce) return
+    const move = (e) => {
+      setPos({ x: e.clientX, y: e.clientY })
+      setShown(true)
+      setHover(!!e.target?.closest?.('a,button,[role="button"],input,textarea,select,label'))
+    }
+    const leave = () => setShown(false)
+    const d = () => setDown(true)
+    const u = () => setDown(false)
+    window.addEventListener('pointermove', move, { passive: true })
+    document.addEventListener('pointerleave', leave)
+    window.addEventListener('pointerdown', d)
+    window.addEventListener('pointerup', u)
+    return () => {
+      window.removeEventListener('pointermove', move)
+      document.removeEventListener('pointerleave', leave)
+      window.removeEventListener('pointerdown', d)
+      window.removeEventListener('pointerup', u)
+    }
+  }, [fine, reduce])
+  if (!fine || reduce) return null
+  const size = hover ? 44 : 26
+  return (
+    <>
+      <motion.div
+        aria-hidden
+        className="pointer-events-none fixed left-0 top-0 z-[100] rounded-full border-2 border-indigo-500/60 mix-blend-multiply"
+        animate={{ x: pos.x - size / 2, y: pos.y - size / 2, width: size, height: size, opacity: shown ? 1 : 0, scale: down ? 0.8 : 1, backgroundColor: hover ? 'rgba(99,102,241,0.10)' : 'rgba(99,102,241,0)' }}
+        transition={{ type: 'spring', stiffness: 520, damping: 34, mass: 0.4 }}
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none fixed left-0 top-0 z-[100] h-1.5 w-1.5 rounded-full bg-indigo-600"
+        style={{ transform: `translate(${pos.x - 3}px, ${pos.y - 3}px)`, opacity: shown ? 1 : 0 }}
+      />
+    </>
+  )
+}
+
+/** Floating back-to-top button whose ring fills with scroll progress. */
+export function BackToTop() {
+  const { scrollYProgress } = useScroll()
+  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 24 })
+  const [show, setShow] = useState(false)
+  useEffect(() => scrollYProgress.on('change', (v) => setShow(v > 0.12)), [scrollYProgress])
+  return (
+    <motion.button
+      type="button"
+      aria-label="Back to top"
+      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+      initial={false}
+      animate={{ opacity: show ? 1 : 0, scale: show ? 1 : 0.6, pointerEvents: show ? 'auto' : 'none' }}
+      whileHover={{ y: -3 }}
+      whileTap={{ scale: 0.9 }}
+      className="fixed bottom-6 left-6 z-40 grid h-12 w-12 place-items-center rounded-full bg-white/85 backdrop-blur shadow-lg shadow-indigo-500/15 border border-slate-200/70 text-indigo-600"
+    >
+      <svg viewBox="0 0 48 48" className="absolute inset-0 -rotate-90" aria-hidden>
+        <circle cx="24" cy="24" r="21" fill="none" stroke="rgba(99,102,241,0.15)" strokeWidth="3" />
+        <motion.circle cx="24" cy="24" r="21" fill="none" stroke="url(#btt)" strokeWidth="3" strokeLinecap="round" style={{ pathLength: progress }} />
+        <defs><linearGradient id="btt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#4F46E5" /><stop offset="1" stopColor="#0D9488" /></linearGradient></defs>
+      </svg>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 19V5M5 12l7-7 7 7" /></svg>
+    </motion.button>
+  )
+}
+
+const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*+'
+/** Text that "decodes" from random glyphs when scrolled into view. */
+export function ScrambleText({ text = '', className = '', duration = 900 }) {
+  const ref = useRef(null)
+  const inView = useInView(ref, { once: true, margin: '-40px' })
+  const reduce = useReducedMotion()
+  const [out, setOut] = useState(String(text))
+  useEffect(() => {
+    const target = String(text)
+    if (!inView || reduce) { setOut(target); return }
+    let raf
+    const start = performance.now()
+    const tick = (now) => {
+      const t = Math.min(1, (now - start) / duration)
+      const reveal = Math.floor(t * target.length)
+      let s = ''
+      for (let i = 0; i < target.length; i++) {
+        const ch = target[i]
+        s += i < reveal || ch === ' ' ? ch : GLYPHS[(i * 7 + Math.floor(now / 45)) % GLYPHS.length]
+      }
+      setOut(s)
+      if (t < 1) raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [inView, reduce, text, duration])
+  return <span ref={ref} className={className} aria-label={String(text)}><span aria-hidden>{out}</span></span>
+}
+
+/** Live clock for a timezone (defaults to India). Renders after mount to avoid hydration mismatch. */
+export function LiveClock({ timeZone = 'Asia/Kolkata', className = '' }) {
+  const [now, setNow] = useState(null)
+  useEffect(() => {
+    setNow(new Date())
+    const id = setInterval(() => setNow(new Date()), 1000 * 15)
+    return () => clearInterval(id)
+  }, [])
+  if (!now) return null
+  let label = ''
+  try { label = now.toLocaleTimeString('en-IN', { timeZone, hour: '2-digit', minute: '2-digit' }) } catch { return null }
+  return (
+    <span className={`inline-flex items-center gap-1.5 ${className}`}>
+      <span className="relative flex h-2 w-2" aria-hidden>
+        <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-70 animate-ping" />
+        <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+      </span>
+      {label} local time
+    </span>
   )
 }

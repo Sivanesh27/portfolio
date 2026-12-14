@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { usePortfolio, resumeHref } from '@/lib/api'
-import { ScrollProgress, CursorGlow } from '@/components/site/effects'
+import { ScrollProgress, CursorGlow, PageBackdrop, CustomCursor, BackToTop } from '@/components/site/effects'
 import Navbar from '@/components/site/Navbar'
 import Hero from '@/components/site/Hero'
 import Projects from '@/components/site/Projects'
@@ -17,8 +17,11 @@ export default function Home() {
   const p = data.profile || {}
 
   return (
-    <main className="relative min-h-screen bg-[#FAFAF8] text-slate-900 overflow-x-clip">
+    <main className="relative min-h-screen text-slate-900 overflow-x-clip">
+      <PageBackdrop />
       <ScrollProgress />
+      <CustomCursor />
+      <BackToTop />
       <CursorGlow />
       <Navbar name={p.name} resumeUrl={resumeUrl} />
       <Hero profile={p} stats={data.stats} resumeUrl={resumeUrl} onAsk={() => setChat(true)} />
