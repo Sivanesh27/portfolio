@@ -28,7 +28,6 @@ function Bubble({ m, last, busy, onCopy, onRegen, copied }) {
     )
   }
   const streaming = last && busy
-  const reduce = useReducedMotion()
   return (
     <div className="group flex gap-2.5">
       <span className="mt-0.5 w-7 h-7 shrink-0 rounded-full grid place-items-center bg-gradient-to-br from-indigo-600 via-sky-600 to-teal-600 text-white shadow-md shadow-indigo-500/25 ring-2 ring-white"><Sparkles size={14} /></span>
