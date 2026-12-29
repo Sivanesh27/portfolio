@@ -58,8 +58,9 @@ export default function Hero({ profile = {}, stats = [], resumeUrl, onAsk }) {
           <h1
             className="font-black leading-[0.92] tracking-tight break-words"
             style={{ fontSize: 'clamp(44px, 10vw, 112px)' }}
-            aria-label={first || undefined}
           >
+            {/* Full name for search engines and screen readers; the animated words below are decorative. */}
+            {p.name && <span className="sr-only">{p.name}</span>}
             {nameWords.map((w, i) => (
               <span key={`${w}-${i}`} aria-hidden className="inline-block overflow-hidden align-bottom pb-[0.08em] mr-[0.22em] last:mr-0">
                 <motion.span

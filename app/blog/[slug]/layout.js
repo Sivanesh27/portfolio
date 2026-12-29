@@ -1,17 +1,11 @@
 // Server-side metadata so link previews (WhatsApp, LinkedIn, X, Slack…) show the post, not the homepage.
-const RAW_API = (process.env.NEXT_PUBLIC_API_URL || '').trim().replace(/\/+$/, '')
-const API_URL = RAW_API && !/^https?:\/\//i.test(RAW_API) ? `https://${RAW_API}` : RAW_API
+import { SERVER_API_URL as API_URL, serverGet } from '@/lib/site'
 
 const abs = (u) => (!u ? '' : u.startsWith('/api/') ? API_URL + u : u)
 const strip = (html) => String(html || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
 
-async function getPost(slug) {
-  if (!API_URL) return null
-  try {
-    const r = await fetch(`${API_URL}/api/blogs/${encodeURIComponent(slug)}`, { next: { revalidate: 300 } })
-    return r.ok ? await r.json() : null
-  } catch { return null }
-}
+// Same request as page.js, so Next.js de-duplicates it.
+const getPost = async (slug) => (await serverGet(`/api/blogs/${encodeURIComponent(slug)}`)).data
 
 export async function generateMetadata({ params }) {
   const post = await getPost(params.slug)
@@ -33,6 +27,8 @@ export async function generateMetadata({ params }) {
       url,
       type: 'article',
       publishedTime: post.date || undefined,
+      modifiedTime: post.updatedAt || undefined,
+      authors: ['Sivaneshakumar KS'],
       tags: post.tags || undefined,
       images: [{ url: image, alt: title }],
     },

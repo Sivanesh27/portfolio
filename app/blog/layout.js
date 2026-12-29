@@ -1,6 +1,6 @@
-// Server metadata for the (client-rendered) blog index. Post pages override it in [slug]/layout.js.
+// Blog metadata. The template keeps the site-name suffix on post titles set in [slug]/layout.js.
 export const metadata = {
-  title: 'Blog',
+  title: { default: 'Blog', template: '%s | Sivaneshakumar KS' },
   description: 'Ideas, research notes and build logs by Sivaneshakumar KS on healthcare AI, biomedical engineering and full-stack development.',
   alternates: { canonical: '/blog' },
   openGraph: {
