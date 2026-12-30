@@ -6,6 +6,9 @@ import { Github, ExternalLink, FileText, X, ChevronLeft, ChevronRight, ArrowUpRi
 import { TiltCard, SectionHeading, Reveal, EASE } from './effects'
 import { colorFor, alpha, iconFor } from '@/lib/theme'
 import { fileUrl } from '@/lib/api'
+import Link from 'next/link'
+import { projectSlug } from '@/lib/projects'
+import { BookOpenText } from 'lucide-react'
 
 const INITIAL = 6
 
@@ -309,6 +312,17 @@ function ProjectModal({ p, onClose }) {
               ))}
             </div>
           )}
+
+          <Link
+            href={`/projects/${projectSlug(p)}`}
+            className="mt-5 group flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 transition hover:shadow-md"
+            style={{ borderColor: alpha(p._color, 0.35), background: alpha(p._color, 0.06) }}
+          >
+            <span className="flex items-center gap-2.5 text-sm font-semibold text-slate-900">
+              <BookOpenText size={17} style={{ color: p._color }} /> Read the full case study
+            </span>
+            <ArrowUpRight size={17} className="text-slate-500 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </Link>
 
           <div className="mt-6 space-y-3 text-slate-600 leading-relaxed text-[15px]">
             <p>{p.description}</p>

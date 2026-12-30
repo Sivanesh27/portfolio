@@ -1,10 +1,10 @@
-import { SITE_URL, SERVER_API_URL } from '@/lib/site'
+import { SITE_URL, SERVER_API_URL, getPortfolio } from '@/lib/site'
+import { projectSlug } from '@/lib/projects'
 
 // Rebuilt at most once an hour so new blog posts and edits show up without a redeploy.
 export const revalidate = 3600
 
-// Only real routes exist here: projects, publications, experience and achievements are
-// sections of the homepage (no pages of their own), so they are covered by "/".
+// Real routes only: homepage, blog, resume, the live lab and one case-study page per project.
 
 const validDate = (d) => {
   const t = d ? new Date(d) : null
@@ -37,7 +37,11 @@ export default async function sitemap() {
     { url: `${SITE_URL}/`, lastModified: newest(portfolio, latestPost) }, // homepage also lists recent posts
     { url: `${SITE_URL}/blog`, lastModified: latestPost },
     { url: `${SITE_URL}/resume`, lastModified: newest(resume, portfolio) }, // built from portfolio data
+    { url: `${SITE_URL}/lab`, lastModified: portfolio },
   ]
+  // One case-study page per project.
+  const { data } = await getPortfolio()
+  for (const x of (data.projects || []).filter(Boolean)) pages.push({ url: `${SITE_URL}/projects/${projectSlug(x)}`, lastModified: portfolio })
 
   const seen = new Set(pages.map((p) => p.url))
   for (const p of posts) {
