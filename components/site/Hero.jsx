@@ -2,7 +2,8 @@
 
 import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowRight, Github, Linkedin, Mail, MapPin, Sparkles, FileDown, ChevronDown } from 'lucide-react'
-import { ParticleField, Typewriter, Aurora, Magnetic, Counter, LiveClock, EASE } from './effects'
+import { Typewriter, Aurora, Magnetic, Counter, LiveClock, EASE } from './effects'
+import { DotGlobe } from './fx'
 import { fileUrl } from '@/lib/api'
 
 const ease = EASE
@@ -28,7 +29,6 @@ export default function Hero({ profile = {}, stats = [], resumeUrl, onAsk }) {
       <Aurora className="opacity-80" />
       <div aria-hidden className="absolute inset-0 grid-bg opacity-50 fade-mask-radial" />
       <div aria-hidden className="absolute inset-0 noise" />
-      <ParticleField />
 
       <div className="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 pt-28 pb-24 grid lg:grid-cols-[1.15fr_0.85fr] gap-12 lg:gap-8 items-center">
         {/* Text */}
@@ -62,7 +62,7 @@ export default function Hero({ profile = {}, stats = [], resumeUrl, onAsk }) {
             {/* Full name for search engines and screen readers; the animated words below are decorative. */}
             {p.name && <span className="sr-only">{p.name}</span>}
             {nameWords.map((w, i) => (
-              <span key={`${w}-${i}`} aria-hidden className="inline-block overflow-hidden align-bottom pb-[0.08em] mr-[0.22em] last:mr-0">
+              <span key={`${w}-${i}`} aria-hidden className="word-jelly inline-block overflow-hidden align-bottom pb-[0.08em] mr-[0.22em] last:mr-0">
                 <motion.span
                   className="inline-block text-gradient"
                   initial={reduce ? { opacity: 0 } : { y: '110%', opacity: 0, rotate: 4 }}
@@ -188,7 +188,8 @@ export default function Hero({ profile = {}, stats = [], resumeUrl, onAsk }) {
           transition={{ duration: reduce ? 0.3 : 1.1, delay: reduce ? 0 : 0.25, ease }}
           className="order-1 lg:order-2 relative mx-auto w-52 h-52 sm:w-72 sm:h-72 lg:w-[360px] lg:h-[360px]"
         >
-          <div className={`relative w-full h-full ${reduce ? '' : 'animate-float-slow'}`}>
+          <DotGlobe className="-left-[32%] -top-[32%] w-[164%] h-[164%]" />
+          <div className={`relative w-full h-full pointer-events-none ${reduce ? '' : 'animate-float-slow'}`}>
             <div aria-hidden className="absolute -inset-8 rounded-full bg-gradient-to-tr from-indigo-300/40 via-sky-200/40 to-teal-200/40 blur-3xl" />
             {/* orbit rings */}
             <div aria-hidden className="absolute -inset-5 sm:-inset-7 rounded-full border border-dashed border-indigo-200/80 animate-spin-slow" />

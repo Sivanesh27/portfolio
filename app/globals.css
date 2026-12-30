@@ -32,8 +32,8 @@
 }
 
 .text-gradient {
-  background: linear-gradient(120deg, #4F46E5 0%, #0284C7 50%, #0D9488 100%);
-  background-size: 200% 200%;
+  background: linear-gradient(120deg, #4F46E5 0%, #7C3AED 28%, #0284C7 62%, #0D9488 100%);
+  background-size: 220% 220%;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -356,4 +356,25 @@ html { scrollbar-color: #A5B4FC #F1F5F9; scrollbar-width: thin; }
 /* Phones: big animated blurs are costly, so keep the backdrop still and lighter. */
 @media (max-width: 767px) {
   .backdrop-blob { animation: none !important; filter: blur(60px) !important; }
+}
+
+/* ---------- v3 polish: selection, interactive hero words, glow cards ---------- */
+::selection { background: rgba(124, 58, 237, 0.18); color: #1e1b4b; }
+
+@keyframes rubber {
+  0% { transform: scale3d(1,1,1); }
+  30% { transform: scale3d(1.18,.82,1); }
+  45% { transform: scale3d(.88,1.12,1); }
+  60% { transform: scale3d(1.08,.94,1); }
+  75% { transform: scale3d(.97,1.03,1); }
+  100% { transform: scale3d(1,1,1); }
+}
+.word-jelly { display: inline-block; cursor: default; }
+.word-jelly:hover { animation: rubber .8s cubic-bezier(.36,.07,.19,.97); }
+
+/* Cards lift a little more and get a soft coloured halo on hover. */
+.tilt-card:hover { box-shadow: 0 28px 60px -26px var(--accent-line), 0 0 0 1px var(--accent-line), 0 2px 6px rgba(15,23,42,0.05); }
+
+@media (prefers-reduced-motion: reduce) {
+  .word-jelly:hover { animation: none; }
 }
