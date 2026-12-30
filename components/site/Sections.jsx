@@ -10,6 +10,7 @@ import {
   TiltCard, SectionHeading, Reveal, Counter, Stagger, StaggerItem, Magnetic, Aurora, Marquee, ScrollLine, EASE,
 } from './effects'
 import { colorFor, alpha, awardIcon } from '@/lib/theme'
+import ContactForm from './ContactForm'
 import { fileUrl } from '@/lib/api'
 
 const list = (a) => (Array.isArray(a) ? a : [])
@@ -582,6 +583,8 @@ export function Contact({ profile = {}, onAsk }) {
             ))}
           </Stagger>
         )}
+
+        <ContactForm />
       </div>
     </section>
   )

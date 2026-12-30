@@ -57,6 +57,15 @@ const Blog = mongoose.model(
 )
 const BLOG_LIST_FIELDS = 'slug title excerpt cover tags color featured published readMins date updatedAt'
 
+// Contact-form messages from visitors (shown in /admin → Messages).
+const Message = mongoose.model(
+  'Message',
+  new mongoose.Schema(
+    { name: String, email: String, subject: String, message: String, read: { type: Boolean, default: false }, emailed: { type: Boolean, default: false } },
+    { timestamps: true },
+  ),
+)
+
 let bucket
 
 async function connect() {
@@ -435,6 +444,87 @@ app.post('/api/tailor', auth, tailorLimit, async (req, res, next) => {
     const result = await tailorResume(await getAll(), jd)
     res.set('Cache-Control', 'no-store')
     res.json(result)
+  } catch (e) { next(e) }
+})
+
+// ------------------------------------------------------------ contact form
+const contactLimit = rateLimit({ windowMs: 60 * 60 * 1000, limit: 5, standardHeaders: 'draft-7', legacyHeaders: false,
+  message: { error: 'Too many messages from this network. Please try again later or email directly.' } })
+const escHtml = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+
+async function sendNotification(m) {
+  const to = process.env.NOTIFY_EMAIL
+  if (!to) return false
+  const subject = `Portfolio message: ${m.subject || 'New message'} (from ${m.name})`
+  const html = `<div style="font-family:Arial,sans-serif;font-size:14px;color:#0f172a;line-height:1.5">
+    <h2 style="margin:0 0 12px;color:#4F46E5">New message from your portfolio</h2>
+    <p><b>Name:</b> ${escHtml(m.name)}<br><b>Email:</b> <a href="mailto:${escHtml(m.email)}">${escHtml(m.email)}</a><br><b>Subject:</b> ${escHtml(m.subject || '(none)')}<br><b>Received:</b> ${new Date(m.createdAt).toUTCString()}</p>
+    <div style="white-space:pre-wrap;padding:12px 14px;background:#f1f5f9;border-radius:8px">${escHtml(m.message)}</div>
+    <p style="color:#64748b;font-size:12px">Reply to this email to answer ${escHtml(m.name)} directly. All messages are also in /admin → Messages.</p></div>`
+  const text = `Name: ${m.name}\nEmail: ${m.email}\nSubject: ${m.subject || '(none)'}\n\n${m.message}`
+  try {
+    if (process.env.RESEND_API_KEY) {
+      const r = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from: process.env.MAIL_FROM || 'Portfolio <onboarding@resend.dev>', to: [to], reply_to: m.email, subject, html, text }),
+      })
+      if (!r.ok) throw new Error(`Resend ${r.status} ${(await r.text()).slice(0, 200)}`)
+      return true
+    }
+    if (process.env.BREVO_API_KEY) {
+      const r = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: { 'api-key': process.env.BREVO_API_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sender: { name: 'Portfolio', email: process.env.MAIL_FROM || to }, to: [{ email: to }], replyTo: { email: m.email, name: m.name }, subject, htmlContent: html, textContent: text }),
+      })
+      if (!r.ok) throw new Error(`Brevo ${r.status} ${(await r.text()).slice(0, 200)}`)
+      return true
+    }
+  } catch (e) { console.warn('notification email failed:', e.message) }
+  return false
+}
+
+app.post('/api/messages', contactLimit, async (req, res, next) => {
+  try {
+    const b = req.body || {}
+    // Bots: hidden "website" field filled in, or form sent faster than a human can type.
+    if (b.website || (Number(b.elapsed) > 0 && Number(b.elapsed) < 2500)) return res.json({ ok: true })
+    const name = String(b.name || '').trim().slice(0, 120)
+    const email = String(b.email || '').trim().slice(0, 200)
+    const subject = String(b.subject || '').trim().slice(0, 200)
+    const message = String(b.message || '').trim().slice(0, 5000)
+    if (name.length < 2) return res.status(400).json({ error: 'Please enter your name.' })
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return res.status(400).json({ error: 'Please enter a valid email address.' })
+    if (message.length < 10) return res.status(400).json({ error: 'Please write a slightly longer message.' })
+    const m = await Message.create({ name, email, subject, message })
+    res.json({ ok: true })
+    const emailed = await sendNotification(m)
+    if (emailed) await Message.updateOne({ _id: m._id }, { emailed: true })
+  } catch (e) { next(e) }
+})
+
+app.get('/api/messages', auth, async (_req, res, next) => {
+  try {
+    res.set('Cache-Control', 'no-store')
+    res.json(await Message.find({}).sort({ createdAt: -1 }).limit(500).lean())
+  } catch (e) { next(e) }
+})
+
+app.patch('/api/messages/:id', auth, async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ error: 'Not found' })
+    const m = await Message.findByIdAndUpdate(req.params.id, { read: !!req.body?.read }, { new: true }).lean()
+    if (!m) return res.status(404).json({ error: 'Not found' })
+    res.json(m)
+  } catch (e) { next(e) }
+})
+
+app.delete('/api/messages/:id', auth, async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ error: 'Not found' })
+    await Message.deleteOne({ _id: req.params.id })
+    res.json({ ok: true })
   } catch (e) { next(e) }
 })
 
