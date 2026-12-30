@@ -15,7 +15,7 @@ function linksFor(p) {
   return out
 }
 
-export default function ResumeDocument({ data = {} }) {
+export default function ResumeDocument({ data = {}, ats = false }) {
   const p = data.profile || {}
   const contact = [
     p.email && <a key="e" href={`mailto:${p.email}`}>{p.email}</a>,
@@ -75,11 +75,15 @@ export default function ResumeDocument({ data = {} }) {
       {list(data.skills).length > 0 && (
         <>
           <h2>Technical Skills</h2>
-          <table className="skills"><tbody>
-            {list(data.skills).map((g, i) => (
-              <tr key={i}><td><b>{g.title}</b></td><td>{list(g.items).join(', ')}</td></tr>
-            ))}
-          </tbody></table>
+          {ats ? (
+            list(data.skills).map((g, i) => <p key={i}><b>{g.title}:</b> {list(g.items).join(', ')}</p>)
+          ) : (
+            <table className="skills"><tbody>
+              {list(data.skills).map((g, i) => (
+                <tr key={i}><td><b>{g.title}</b></td><td>{list(g.items).join(', ')}</td></tr>
+              ))}
+            </tbody></table>
+          )}
         </>
       )}
 

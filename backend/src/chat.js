@@ -230,7 +230,7 @@ export function buildKnowledge(d = {}) {
 // If an API key is set, a real language model answers, using the portfolio
 // data as its only source of facts. Without a key, or if the model fails
 // before answering, the built-in search above answers instead.
-const providers = () =>
+export const providers = () =>
   [
     { name: 'groq', url: 'https://api.groq.com/openai/v1/chat/completions', key: process.env.GROQ_API_KEY,
       models: process.env.GROQ_MODELS || 'openai/gpt-oss-120b,openai/gpt-oss-20b', extra: { reasoning_effort: 'low' } },

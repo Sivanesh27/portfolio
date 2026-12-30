@@ -8,6 +8,7 @@ import { Readable } from 'node:stream'
 import rateLimit from 'express-rate-limit'
 import seed from './seed-data.js'
 import { answerChat, streamChat } from './chat.js'
+import { tailorResume } from './tailor.js'
 
 try { process.loadEnvFile?.() } catch { /* no .env file: fine on Render */ }
 
@@ -387,6 +388,55 @@ async function blogsForChat() {
   blogCache = { at: Date.now(), posts }
   return posts
 }
+
+// ------------------------------------------------------------ resume tailoring
+// Admin only. Job descriptions, extracted text and tailored resumes are kept in
+// memory for the length of the request and never written to the database.
+const jdUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024, files: 1 } })
+const tailorLimit = rateLimit({ windowMs: 60 * 1000, limit: 10, standardHeaders: 'draft-7', legacyHeaders: false })
+
+async function textFromFile(file) {
+  const name = (file.originalname || '').toLowerCase()
+  const type = file.mimetype || ''
+  if (type === 'application/pdf' || name.endsWith('.pdf')) {
+    const { getDocumentProxy, extractText } = await import('unpdf')
+    const pdf = await getDocumentProxy(new Uint8Array(file.buffer))
+    const { text } = await extractText(pdf, { mergePages: true })
+    return Array.isArray(text) ? text.join('\n') : String(text || '')
+  }
+  if (name.endsWith('.docx') || type.includes('officedocument.wordprocessingml')) {
+    const mammoth = (await import('mammoth')).default
+    const { value } = await mammoth.extractRawText({ buffer: file.buffer })
+    return value
+  }
+  if (name.endsWith('.doc') || type === 'application/msword') {
+    const e = new Error('Old .doc files are not supported. Save it as .docx or PDF in Word, or paste the text.'); e.status = 400; throw e
+  }
+  if (/^text\//.test(type) || /\.(txt|md|rtf|html?)$/.test(name)) {
+    return file.buffer.toString('utf8').replace(/<[^>]+>/g, ' ').replace(/\{\\[^}]*\}|\\[a-z]+\d* ?/gi, ' ')
+  }
+  const e = new Error('Unsupported file. Use PDF, Word (.docx), text, or an image.'); e.status = 400; throw e
+}
+
+app.post('/api/tailor/extract', auth, tailorLimit, jdUpload.single('file'), async (req, res, next) => {
+  try {
+    if (!req.file) return res.status(400).json({ error: 'No file' })
+    const text = (await textFromFile(req.file)).replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim()
+    req.file.buffer = null
+    res.set('Cache-Control', 'no-store')
+    res.json({ text, scanned: !text })
+  } catch (e) { next(e) }
+})
+
+app.post('/api/tailor', auth, tailorLimit, async (req, res, next) => {
+  try {
+    const jd = String(req.body?.jd || '').trim()
+    if (jd.length < 80) return res.status(400).json({ error: 'The job description is too short. Paste the full posting.' })
+    const result = await tailorResume(await getAll(), jd)
+    res.set('Cache-Control', 'no-store')
+    res.json(result)
+  } catch (e) { next(e) }
+})
 
 app.post('/api/chat', chatLimit, async (req, res, next) => {
   try {

@@ -104,3 +104,6 @@ credentials.json
 !.env.example
 backend/node_modules/
 
+
+# Blog drafts (posted via admin, not deployed)
+blog-drafts/
