@@ -4,6 +4,9 @@ import { useRef, useState } from 'react'
 import { Upload, X, ChevronLeft, ChevronRight, Loader2, Wand2, ImagePlus } from 'lucide-react'
 import { api, fileUrl } from '@/lib/api'
 import { PALETTE, hslToHex, hexToHue } from '@/lib/theme'
+import dynamic from 'next/dynamic'
+
+const ImageEditor = dynamic(() => import('./ImageEditor'), { ssr: false })
 
 export const inputCls =
   'w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-[16px] sm:text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-indigo-400 focus:bg-white transition'
@@ -173,13 +176,21 @@ export function ImageField({ value, onChange, token, round }) {
   const ref = useRef(null)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
-  const pick = async (file) => {
-    if (!file) return
+  const [editing, setEditing] = useState(null) // file waiting in the crop/adjust editor
+  const upload = async (file) => {
     setBusy(true); setErr('')
-    try { onChange(await uploadFile(file, token)) } catch (e) { setErr(e.message) } finally { setBusy(false) }
+    try { onChange(await uploadFile(file, token)) } catch (e) { setErr(e.message) } finally { setEditing(null); setBusy(false) }
+  }
+  const pick = (file) => {
+    if (!file) return
+    setErr('')
+    // GIF/SVG can't be edited on a canvas without losing animation/vectors, so upload those as-is
+    if (/^image\/(jpeg|png|webp|bmp|avif|heic|heif)$/.test(file.type)) setEditing(file)
+    else upload(file)
   }
   return (
     <div className="flex items-center gap-4">
+      {editing && <ImageEditor file={editing} round={round} onCancel={() => setEditing(null)} onApprove={upload} />}
       <div className={`relative w-24 h-24 shrink-0 overflow-hidden bg-slate-50 border border-slate-200 grid place-items-center ${round ? 'rounded-full' : 'rounded-xl'}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {value ? <img src={fileUrl(value)} alt="" className="w-full h-full object-cover object-top" /> : <ImagePlus className="text-slate-300" />}
@@ -191,7 +202,7 @@ export function ImageField({ value, onChange, token, round }) {
           <button type="button" onClick={() => ref.current?.click()} className="inline-flex items-center gap-1.5 text-xs px-3 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-900"><Upload size={14} /> {value ? 'Replace' : 'Upload'}</button>
           {value && <button type="button" onClick={() => onChange('')} className="text-xs px-3 py-2 rounded-lg text-red-600 hover:bg-red-50">Remove</button>}
         </div>
-        <p className="text-[11px] text-slate-400">JPG/PNG/WebP, up to 10 MB. The old file is deleted automatically after you save.</p>
+        <p className="text-[11px] text-slate-400">JPG/PNG/WebP, up to 10 MB. You can crop and adjust it, then preview before it is saved. The old file is deleted automatically after you save.</p>
         {err && <p className="text-xs text-red-600">{err}</p>}
       </div>
     </div>
