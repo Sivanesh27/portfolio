@@ -2,8 +2,10 @@
 
 # ✦ K S Sivaneshakumar · Portfolio
 
-**A personal portfolio with a built-in admin panel, blog and AI chatbot.**
-Edit everything from the browser: no code changes, no redeploys.
+**A personal portfolio with an admin panel, blog, AI chatbot, case studies and a stats dashboard.**
+Edit everything from the browser: no code changes, no redeploys, and it runs on free services.
+
+[![Live site](https://img.shields.io/badge/Live-sivaneshakumar.in-4F46E5?style=for-the-badge)](https://www.sivaneshakumar.in)
 
 [![Next.js](https://img.shields.io/badge/Next.js-14-000?logo=nextdotjs)](https://nextjs.org)
 [![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=000)](https://react.dev)
@@ -12,10 +14,23 @@ Edit everything from the browser: no code changes, no redeploys.
 [![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb&logoColor=fff)](https://www.mongodb.com/atlas)
 [![Vercel](https://img.shields.io/badge/Frontend-Vercel-000?logo=vercel)](https://vercel.com)
 [![Render](https://img.shields.io/badge/API-Render-46E3B7?logo=render&logoColor=000)](https://render.com)
+[![Version](https://img.shields.io/badge/version-3.3-7C3AED)](CHANGELOG.md)
 
-**[🌐 Live site](https://sivaneshakumar.in)**
+<img src="docs/images/home-light.jpg" alt="Home page, light theme" width="900">
 
 </div>
+
+---
+
+## 📸 Screenshots
+
+| Dark mode | Blog |
+|---|---|
+| <img src="docs/images/home-dark.jpg" alt="Home page in dark mode"> | <img src="docs/images/blog.jpg" alt="Blog page"> |
+
+| Mobile | Generated share card |
+|---|---|
+| <img src="docs/images/mobile.jpg" alt="Mobile view" width="260"> | <img src="docs/images/share-card.jpg" alt="Share card generated for links"> |
 
 ---
 
@@ -23,179 +38,90 @@ Edit everything from the browser: no code changes, no redeploys.
 
 | | |
 |---|---|
-| 🎨 **Polished UI** | Light glass theme, tilt cards, cursor glow, scroll progress, typewriter hero and count-up stats (built with Framer Motion) |
-| 🛠️ **Admin panel** (`/admin`) | Edit your profile, projects, experience, research, skills, education, stats, awards, leadership and books. Changes go live as soon as you save |
-| 🖼️ **Image uploads** | Projects and awards take photo galleries with a lightbox. Images are compressed to WebP in the browser before upload |
-| ✍️ **Blog with a Word-style editor** | Headings, colours, lists, tables, quotes, code blocks and links. Paste or drag in images and diagrams, wrap text around them, resize, add captions |
-| 📰 **Blog pages** | Featured posts on the home page, a `/blog` page of tiles with tag filters and search, and full articles at `/blog/<slug>` |
-| 📄 **Resume** | Generated from your portfolio data automatically, or edited in the browser like a document, or uploaded as a PDF |
-| 🤖 **AI chatbot** | Answers questions about you from your own portfolio data. Built in: it indexes the live site data (BM25 search with intent rules), so it needs no API keys and has no rate limits |
-| 🪶 **Uses little storage** | Blog posts have their own collection, files go in GridFS, and files nothing uses any more are deleted automatically |
-| 📱 **Responsive** | Mobile menu, bottom-sheet popups, touch-friendly admin panel |
+| 🛠️ **Admin panel** (`/admin`) | Edit profile, projects, experience, research, skills, education, awards, blog and resume. Live in seconds |
+| 🖼️ **Photo editor** | Crop, zoom, rotate, straighten and colour-adjust, then preview and approve before upload |
+| 🤖 **AI chatbot** | Answers questions about you from your own data. Groq → Gemini → built-in search fallback, streaming replies |
+| 📂 **Case studies** | A page per project: problem, approach, results, improvements, gallery, demo video (all optional) |
+| ✍️ **Blog** | Word-style editor, tags, search, featured posts, RSS feed, auto share images |
+| ✉️ **Contact form** | Saved to the admin inbox, emailed to you, with a confirmation email to the visitor from `hello@sivaneshakumar.in` |
+| 📊 **Stats dashboard** | Visitors, top projects, referrers, devices, chatbot questions, messages over time. No cookies |
+| 🎯 **Resume tailor** | Paste a job description (text/PDF/Word/image) → tailored resume with ATS score → PDF/Word. Nothing stored |
+| 🌗 **Dark mode** and ⌨️ **Ctrl+K search** | Instant theme with no flash; keyboard command palette |
+| ⚡ **Fast and accessible** | Lighthouse: accessibility, best practices and SEO 100; performance 92–93 (mobile, local) |
+| 🔎 **SEO** | Server-rendered content, sitemap, Open Graph, JSON-LD, canonical URLs |
 
 ---
 
-## 🏗️ Architecture
+## 🗺️ How it fits together
 
-```
-┌──────────────────────┐        HTTPS / JSON         ┌───────────────────────┐
-│  Next.js (Vercel)    │  ─────────────────────────▶ │  Express API (Render) │
-│  • Portfolio  /      │                              │  • Content + auth     │
-│  • Blog       /blog  │  ◀───────────────────────── │  • Blog CRUD          │
-│  • Admin      /admin │        images, PDFs         │  • File uploads       │
-│  • Resume     /resume│                              │  • AI chat            │
-└──────────────────────┘                              └──────────┬────────────┘
-                                                                 │
-                                                      ┌──────────▼────────────┐
-                                                      │   MongoDB Atlas       │
-                                                      │  contents · blogs ·   │
-                                                      │  files (GridFS)       │
-                                                      └───────────────────────┘
+```mermaid
+flowchart LR
+  V([Visitor]) --> VC[Vercel · website]
+  VC --> R[Render · API]
+  R --> M[(MongoDB Atlas)]
+  R --> G[Groq / Gemini · AI]
+  R --> RS[Resend · email]
+  H[Hostinger DNS] --> VC
+  H --> IMX[ImprovMX] --> GM([Gmail])
+  U[UptimeRobot] --> R
+  GH[GitHub] -->|push = deploy| VC
+  GH -->|push = deploy| R
 ```
 
-The site renders straight away from built-in seed data (or a local cache) and then swaps in live data from the API. Visitors therefore see content even while the free Render instance is waking up.
+| Part | Runs on | Address |
+|---|---|---|
+| Website (Next.js) | Vercel | https://www.sivaneshakumar.in |
+| API (Express) | Render | https://portfolio-5zv7.onrender.com |
+| Database + files | MongoDB Atlas | — |
+| Domain + DNS | Hostinger | `sivaneshakumar.in` |
+| Email | ImprovMX (in) · Resend (out) | `hello@sivaneshakumar.in` |
+
+**Cost:** everything is free except the yearly domain renewal.
 
 ---
 
-## 📁 Project structure
+## 📚 Documentation
 
-```
-.
-├── app/
-│   ├── page.js               # Home: hero, about, experience, projects, research, skills, awards, blog, contact
-│   ├── blog/page.js          # All posts (tiles, tags, search)
-│   ├── blog/[slug]/page.js   # Full article
-│   ├── admin/page.js         # Admin dashboard
-│   ├── resume/page.js        # Printable resume
-│   └── globals.css           # Theme, blog typography, resume styles
-├── components/
-│   ├── site/                 # Navbar, Hero, Projects, Sections, BlogSection, ChatWidget, effects
-│   ├── blog/BlogCard.jsx     # Blog tile
-│   ├── admin/                # schema.js (editable fields), fields.jsx, BlogEditor.jsx, ResumeEditor.jsx
-│   └── ui/                   # shadcn/ui primitives
-├── lib/                      # api.js, blog.js, theme.js
-└── backend/
-    └── src/
-        ├── server.js         # Express API
-        ├── chat.js           # built-in chatbot (no API keys)
-        └── seed-data.js      # Starter content
-```
+| # | Guide | What's inside |
+|---|---|---|
+| 1 | [Services](docs/01-services.md) | Every website used, what for, dashboards, costs |
+| 2 | [Environment variables](docs/02-environment-variables.md) | Every key: where it's set, where to get it, what it does |
+| 3 | [Architecture](docs/03-architecture.md) | How everything is linked, request flows, where data lives |
+| 4 | [Setup guide](docs/04-setup-guide.md) | Rebuilding everything from zero, step by step |
+| 5 | [Domain and email](docs/05-domain-and-email.md) | Hostinger DNS records, ImprovMX, Resend, Gmail "send as" |
+| 6 | [Admin guide](docs/06-admin-guide.md) | Using every admin tab |
+| 7 | [Features](docs/07-features.md) | How each feature is built, with the files involved |
+| 8 | [API reference](docs/08-api-reference.md) | Every backend route |
+| 9 | [Project structure](docs/09-project-structure.md) | What each folder holds |
+| 10 | [Local development](docs/10-local-development.md) | Running it on your computer, deploying, rolling back |
+| 11 | [Troubleshooting](docs/11-troubleshooting.md) | Common problems and fixes |
+| 12 | [Costs and maintenance](docs/12-costs-and-maintenance.md) | Limits, routine checks, public vs private repo |
+| — | [Changelog](CHANGELOG.md) | Version history |
 
 ---
 
-## 🚀 Getting started
-
-### Prerequisites
-- Node.js **18.18+**
-- A free **MongoDB Atlas** cluster
-
-### 1. API
+## 🚀 Quick start
 
 ```bash
-cd backend
-npm install
-cp .env.example .env      # then fill in the values
-npm run dev               # http://localhost:10000
+git clone https://github.com/Sivanesh27/portfolio.git && cd portfolio
+cp .env.example .env.local && npm install && npm run dev          # website → :3000
+cd backend && cp .env.example .env && npm install && npm run dev   # API → :10000
 ```
 
-### 2. Frontend
-
-```bash
-# from the repo root
-npm install               # or: yarn
-cp .env.example .env.local
-# set NEXT_PUBLIC_API_URL=http://localhost:10000
-npm run dev               # http://localhost:3000
-```
-
-Open **http://localhost:3000/admin** and sign in with `ADMIN_USERNAME` / `ADMIN_PASSWORD`.
+Details: [Local development](docs/10-local-development.md). Secrets never go in the repo; see [Environment variables](docs/02-environment-variables.md).
 
 ---
 
-## 🔐 Environment variables
+## 🧱 Tech stack
 
-### Frontend (`.env.local` / Vercel)
-
-| Variable | Description |
-|---|---|
-| `NEXT_PUBLIC_API_URL` | URL of the Express API |
-| `NEXT_PUBLIC_SITE_URL` | Public site URL (used for SEO and Open Graph) |
-
-### Backend (`backend/.env` / Render)
-
-| Variable | Required | Description |
-|---|:-:|---|
-| `MONGODB_URI` | ✅ | Atlas connection string, including the database name |
-| `ADMIN_USERNAME` | | Admin login (default `admin`) |
-| `ADMIN_PASSWORD` | ✅ | Admin password: make it long |
-| `JWT_SECRET` | ✅ | Long random string used to sign login tokens |
-| `CORS_ORIGINS` | | Comma-separated list of sites allowed to call the API |
-| `CHAT_RATE_PER_MIN` | | Chat messages allowed per visitor per minute (default 20) |
-
-> Never commit `.env` files. Only the `.env.example` files belong in git.
-
----
-
-## ✍️ Writing a blog post
-
-1. Go to **`/admin` → Blog → Write a new post**.
-2. Type a title and start writing. Use the toolbar for headings, formatting, lists, tables, quotes and code.
-3. **Add images:** use the 🖼️ button, paste with Ctrl+V, or drag files onto the page.
-4. **Click an image** to align it (wrap left / centre / wrap right), set its size (S / M / L / Full), move it, add a caption, use it as the cover, or delete it.
-5. Open **Post settings** to add a summary, tags, publish date, cover image and accent colour. Switch on **Featured** to show the post on the home page.
-6. Click **Preview**, then **Publish** (or **Save draft**). `Ctrl+S` also saves.
-
----
-
-## 🌐 API reference
-
-| Method | Endpoint | Auth | Description |
-|---|---|:-:|---|
-| `GET` | `/api/portfolio` | | All portfolio sections |
-| `PUT` | `/api/content/:section` | 🔒 | Update one section |
-| `POST` | `/api/content/:section/reset` | 🔒 | Reset a section (or `all`) to the starter content |
-| `POST` | `/api/auth/login` | | Get a JWT (rate-limited) |
-| `POST` | `/api/files` | 🔒 | Upload an image or PDF (10 MB max) |
-| `GET` | `/api/files/:id` | | Serve a stored file (cached) |
-| `GET` | `/api/blogs` | | Published posts, without body text |
-| `GET` | `/api/blogs/:slug` | | One full post |
-| `POST` / `PUT` / `DELETE` | `/api/blogs[/:id]` | 🔒 | Create / update / delete a post |
-| `PUT` | `/api/resume` | 🔒 | Save the resume mode or the edited document |
-| `POST` / `DELETE` | `/api/resume/pdf` | 🔒 | Upload / remove the resume PDF |
-| `GET` | `/api/resume/download` | | Download the resume PDF |
-| `POST` | `/api/chat` | | Ask the AI assistant |
-| `GET` | `/health` | | Health check (for uptime monitors) |
-
----
-
-## ☁️ Deployment
-
-**Frontend → Vercel**
-1. Import the repo into Vercel. The framework (Next.js) is detected automatically.
-2. Add `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_SITE_URL`.
-
-**API → Render**
-1. Create a **Web Service** with root directory `backend`, build command `npm install` and start command `npm start`.
-2. Add the backend environment variables. Include your Vercel URL in `CORS_ORIGINS`.
-3. *(Optional)* Point UptimeRobot at `/health` so the free instance stays awake.
-
-Pushing to `main` redeploys both.
-
----
-
-## 🔒 Security notes
-
-- The admin login is rate-limited and compares passwords in constant time. Tokens are JWTs that expire after 12 hours.
-- Blog HTML is cleaned on the server: scripts, iframes, `on*` handlers, `javascript:` links and base64 blobs are removed.
-- Uploads accept only images and PDFs, up to 10 MB.
-- `/admin` is served with `X-Frame-Options: DENY` and `noindex`.
+**Frontend:** Next.js 14 (App Router), React 18, Tailwind CSS, Framer Motion, Radix UI, lucide-react, Tesseract.js (OCR)
+**Backend:** Node 18+, Express 4, Mongoose 8 + GridFS, JWT, multer, express-rate-limit, unpdf, mammoth
+**Services:** Vercel · Render · MongoDB Atlas · Groq · Gemini · Resend · ImprovMX · UptimeRobot · Hostinger
 
 ---
 
 <div align="center">
 
-Built by **K S Sivaneshakumar**
-
-⭐ Star the repo if you like it!
+Built and maintained by **K S Sivaneshakumar** · [sivaneshakumar.in](https://www.sivaneshakumar.in) · [hello@sivaneshakumar.in](mailto:hello@sivaneshakumar.in)
 
 </div>
