@@ -27,6 +27,20 @@ If the domain expires, **both the website and the hello@ email stop**.
 
 ## Public vs private GitHub repo
 
+```mermaid
+flowchart TD
+  P[Make repo private] --> V{Vercel connected via GitHub app?}
+  V -- yes --> VOK[Keeps deploying]
+  V -- no --> VF[Reconnect in Vercel Settings - Git]
+  P --> R{Render connected via GitHub app?}
+  R -- yes --> ROK[Keeps deploying]
+  R -- "no, public URL" --> RF[Edit repository - connect GitHub account]
+  P --> M[Make mirror repo private too]
+  VOK --> T[Push a small change to confirm]
+  ROK --> T
+```
+
+
 The site keeps working if you make the repo private. Vercel and Render connect through their GitHub apps, which work with private repos too. To be sure:
 
 | Where | What to check |

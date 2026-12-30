@@ -4,6 +4,35 @@
 
 The portfolio is built from free services. The only paid item is the domain.
 
+```mermaid
+mindmap
+  root((sivaneshakumar.in))
+    Code
+      GitHub main repo
+      GitHub mirror repo
+    Website
+      Vercel
+    Backend
+      Render
+      UptimeRobot keeps it awake
+    Data
+      MongoDB Atlas
+    AI
+      Groq main
+      Gemini backup
+    Email
+      Resend sends
+      ImprovMX receives
+      Gmail inbox
+    Domain
+      Hostinger DNS - paid yearly
+    Insights
+      Admin Stats tab
+      Google Analytics
+      Search Console
+```
+
+
 | Service | Used for | Dashboard | Plan | Cost |
 |---|---|---|---|---|
 | **GitHub** | Stores the code. Vercel and Render deploy from it automatically | github.com/Sivanesh27/portfolio (main) · github.com/sivaneshakumar2710/portfolio (mirror) | Free | ₹0 |

@@ -22,4 +22,56 @@
 | **Accessibility** | Skip-to-content link, visible keyboard focus, screen-reader labels, colour contrast checked, respects "reduce motion" | `app/layout.js`, `app/globals.css` |
 | **Speed** | Lighthouse (mobile, local): performance 92–93, accessibility 100, best practices 100, SEO 100. Heavy parts load lazily, the photo is optimised, animations pause off-screen | — |
 
+## Diagrams
+
+### Resume tailor
+```mermaid
+flowchart TD
+  JD[Job description] --> T{Type?}
+  T -- text --> K
+  T -- PDF --> P[unpdf on server] --> K
+  T -- Word --> M[mammoth on server] --> K
+  T -- image --> O[Tesseract OCR in browser] --> K
+  K[Extract keywords] --> S1[Score original resume]
+  S1 --> AI[AI rewrites using only true content]
+  AI --> S2[Score tailored resume]
+  S2 --> E[Edit live with rescoring]
+  E --> X[Download PDF / Word]
+  X --> N[Nothing saved anywhere]
+```
+
+### Dark mode
+```mermaid
+flowchart TD
+  L[Page starts loading] --> Q{Saved choice in browser?}
+  Q -- yes --> U[Use it]
+  Q -- no --> D{Device prefers dark?}
+  D -- yes --> DK[Add html.dark]
+  D -- no --> LT[Light]
+  U --> R[Paint page - no flash]
+  DK --> R
+  LT --> R
+  R --> T[Toggle button saves new choice]
+```
+
+### Stats counting
+```mermaid
+flowchart LR
+  V[Page view] --> C{Do Not Track or /admin?}
+  C -- yes --> S[Skip]
+  C -- no --> I[Wait until page idle] --> B[sendBeacon /api/track]
+  B --> BOT{Bot?}
+  BOT -- yes --> S
+  BOT -- no --> INC["Add 1 to today's document"]
+  INC --> D[Admin Stats charts]
+```
+
+### Share images
+```mermaid
+flowchart LR
+  L[Link shared on LinkedIn / WhatsApp] --> M{Page has cover image?}
+  M -- yes --> C[Use cover]
+  M -- no --> OG["/og?title=...&tag=..."] --> E[Drawn on Vercel edge 1200x630]
+```
+
 ![Generated share card](images/share-card.jpg)

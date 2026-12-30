@@ -40,6 +40,20 @@ flowchart LR
 3. In the browser, React loads the latest content straight from the API (so edits show at once) and takes over: animations, dark mode, Ctrl+K search, chat.
 4. A tiny beacon (`POST /api/track`) counts the view for **admin → Stats**. It uses `navigator.sendBeacon`, after the page is idle, and skips visitors with "Do Not Track" set.
 
+
+```mermaid
+sequenceDiagram
+  participant B as Browser
+  participant VC as Vercel
+  participant API as Render API
+  B->>VC: GET www.sivaneshakumar.in
+  VC->>API: GET /api/portfolio (cached 5 min)
+  API-->>VC: content
+  VC-->>B: ready-made HTML (fast, SEO friendly)
+  B->>API: GET /api/portfolio (fresh data)
+  B-)API: POST /api/track (beacon, when idle)
+```
+
 If Render is asleep or down, the site falls back to the built-in copy of your data ([`backend/src/seed-data.js`](../backend/src/seed-data.js)), so it never shows a blank page.
 
 ## How an admin edit goes live
@@ -69,6 +83,21 @@ Uploaded images are compressed to WebP in your browser, sent to `POST /api/files
 
 Code: [`backend/src/chat.js`](../backend/src/chat.js).
 
+```mermaid
+flowchart TD
+  Q[Visitor asks a question] --> RL{Under 20 per minute?}
+  RL -- no --> X[Please wait message]
+  RL -- yes --> LOG[Save question for Stats]
+  LOG --> S[BM25 search: portfolio + blog facts]
+  S --> G{Groq answers?}
+  G -- yes --> OUT[Stream answer word by word]
+  G -- no --> GM{Gemini answers?}
+  GM -- yes --> OUT
+  GM -- no --> FB[Answer built from search results]
+  FB --> OUT
+```
+
+
 ## How the contact form works
 
 1. A visitor sends the form, which calls `POST /api/messages`.
@@ -78,7 +107,36 @@ Code: [`backend/src/chat.js`](../backend/src/chat.js).
    - **To the visitor**, a "your message was received" confirmation from `hello@sivaneshakumar.in` with a copy of their message
 4. You see it in **admin → Messages** (read/unread, reply, delete).
 
+```mermaid
+sequenceDiagram
+  participant V as Visitor
+  participant API as Render API
+  participant DB as MongoDB
+  participant RS as Resend
+  participant You as Your Gmail
+  V->>API: POST /api/messages
+  API->>API: spam checks (honeypot, timing, 5/hour)
+  API->>DB: save message
+  API-->>V: "Message sent"
+  par emails at the same time
+    API->>RS: notification
+    RS->>You: New message (Reply-To = visitor)
+  and
+    API->>RS: confirmation
+    RS->>V: "Your message was received"
+  end
+```
+
+
 ## How email at the domain works
+
+```mermaid
+flowchart LR
+  S([Someone]) -->|to hello@| MX[Hostinger MX records] --> IMX[ImprovMX] --> GM([Your Gmail])
+  SITE[Backend] -->|API| RS[Resend] -->|DKIM signed| R([Recipient])
+  GM -->|Send as hello@<br/>smtp.resend.com:587| RS
+```
+
 
 | Direction | Path |
 |---|---|
@@ -87,6 +145,19 @@ Code: [`backend/src/chat.js`](../backend/src/chat.js).
 | You reply as `hello@` from Gmail | Gmail → **Resend SMTP** (`smtp.resend.com:587`) → recipient |
 
 ## Where data is stored
+
+```mermaid
+erDiagram
+  CONTENTS { string _id "profile, projects, ..." object value }
+  BLOGS { string slug string title string html bool published }
+  UPLOADS { id fileId string filename binary chunks }
+  MESSAGES { string name string email string message bool read bool emailed }
+  STATS { string _id "YYYY-MM-DD" int views int visitors map projects map refs }
+  CHATLOGS { string q date at }
+  CONTENTS ||--o{ UPLOADS : "photos, screenshots"
+  BLOGS ||--o{ UPLOADS : "cover, images"
+```
+
 
 | What | Where | Collection |
 |---|---|---|

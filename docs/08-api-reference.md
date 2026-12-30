@@ -4,6 +4,18 @@
 
 Base URL: `https://portfolio-5zv7.onrender.com`. 🔒 means the route needs the admin token (`Authorization: Bearer <token>` from login).
 
+```mermaid
+flowchart LR
+  subgraph Public
+    P1["/api/portfolio"]; P2["/api/blogs"]; P3["/api/chat"]; P4["/api/messages POST"]; P5["/api/track"]; P6["/api/files/:id"]
+  end
+  subgraph Admin["Admin - needs token"]
+    A1["/api/content"]; A2["/api/blogs write"]; A3["/api/resume"]; A4["/api/tailor"]; A5["/api/messages list"]; A6["/api/stats"]; A7["/api/files upload"]
+  end
+  L["/api/auth/login"] -->|token 12h| Admin
+```
+
+
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
 | GET | `/` , `/health` | | Status check (used by UptimeRobot) |

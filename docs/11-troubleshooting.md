@@ -2,6 +2,21 @@
 
 [← Local development](10-local-development.md) · [README](../README.md) · Next: [Costs and maintenance →](12-costs-and-maintenance.md)
 
+
+```mermaid
+flowchart TD
+  S[Something is wrong] --> W{Website loads?}
+  W -- no --> DNS{DNS records OK?}
+  DNS -- no --> FIX1[Re-add A @ and CNAME www]
+  DNS -- yes --> VL[Vercel build logs]
+  W -- yes --> API{Backend /health ok?}
+  API -- no --> RL[Render logs + UptimeRobot]
+  API -- yes --> F{Which feature?}
+  F -- chat --> K[Check GROQ_API_KEY]
+  F -- email --> RS[Resend Logs + MAIL_FROM]
+  F -- admin --> C[Check CORS_ORIGINS + password]
+```
+
 | Problem | Likely cause | Fix |
 |---|---|---|
 | Site shows old content after an edit | Browser cache | Hard-refresh (Ctrl+Shift+R). Visitors get fresh data in the browser at once; the server copy (for Google and share previews) refreshes every 5 minutes |

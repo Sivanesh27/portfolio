@@ -4,6 +4,22 @@
 
 These are the steps used to set the site up. Follow them in order to rebuild everything, for example on new accounts.
 
+```mermaid
+flowchart TD
+  A[1 GitHub repo] --> B[2 MongoDB Atlas<br/>get MONGODB_URI]
+  B --> C[3 Render backend<br/>add env vars]
+  C --> D[4 Vercel website<br/>NEXT_PUBLIC_API_URL = Render URL]
+  D --> E[5 Hostinger DNS<br/>A + CNAME to Vercel]
+  E --> F[6 UptimeRobot<br/>ping /health]
+  C --> G[7 Groq / Gemini keys]
+  E --> H[8 Email: ImprovMX + Resend + Gmail]
+  F --> I[9 Log in to /admin]
+  G --> I
+  H --> I
+  I --> J[10 Search Console + sitemap]
+```
+
+
 ## Step 1 · GitHub
 1. The code is at **github.com/Sivanesh27/portfolio** (main) and mirrored to **github.com/sivaneshakumar2710/portfolio**.
 2. Pushing to the `main` branch triggers automatic deploys on both Vercel and Render.

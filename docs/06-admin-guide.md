@@ -19,6 +19,20 @@ Open **https://www.sivaneshakumar.in/admin** and log in. The login lasts 12 hour
 | **Account** | Log out. The password itself is changed on Render (`ADMIN_PASSWORD`) |
 
 ## Changing the profile photo
+
+```mermaid
+stateDiagram-v2
+  [*] --> Choose: Replace
+  Choose --> Edit: JPG / PNG / WebP
+  Choose --> Upload: GIF / SVG
+  Edit --> Preview: Preview
+  Preview --> Edit: Back to edit
+  Edit --> [*]: Cancel
+  Preview --> Upload: Approve and update
+  Upload --> Save: Click Save
+  Save --> [*]: Live on site
+```
+
 1. **Profile → Replace**, then choose a photo.
 2. The editor opens:
    - **Crop:** drag to move, scroll or slide to zoom. Shape: square, 4:5, 3:4 or original. The circle shows the round crop
@@ -30,6 +44,19 @@ Open **https://www.sivaneshakumar.in/admin** and log in. The login lasts 12 hour
 GIF and SVG files skip the editor.
 
 ## Adding a blog post
+
+```mermaid
+flowchart LR
+  W[Write in editor] --> C{Cover image?}
+  C -- yes --> P[Publish]
+  C -- no --> AUTO[Share card generated] --> P
+  P --> B["/blog page"]
+  P --> H[Home page if featured]
+  P --> RSS[RSS feed]
+  P --> SM[Sitemap]
+  P --> AI[Chatbot knowledge]
+```
+
 **Blog → New post** → write → add a cover (optional; without one, a share card is generated) → tags → **Publish**.
 New posts appear on `/blog`, the home page (if featured), the RSS feed (`/rss.xml`), the sitemap and the chatbot's knowledge.
 

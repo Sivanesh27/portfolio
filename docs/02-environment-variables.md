@@ -4,6 +4,24 @@
 
 > 🔒 **The real secret values are deliberately not written here.** This repository is on GitHub, and anyone who sees a key can use it. Real values live only in the Vercel and Render dashboards (and in your local `.env.local` / `backend/.env`, which git ignores). This page lists every key, what it does, where it is set and where to get a new one.
 
+
+```mermaid
+flowchart LR
+  subgraph Safe["Stored safely - never in GitHub"]
+    VE["Vercel env vars<br/>NEXT_PUBLIC_API_URL<br/>NEXT_PUBLIC_SITE_URL<br/>NEXT_PUBLIC_GA_ID"]
+    RE["Render env vars<br/>MONGODB_URI · ADMIN_* · JWT_SECRET<br/>CORS_ORIGINS · GROQ/GEMINI keys<br/>RESEND_API_KEY · NOTIFY_EMAIL · MAIL_FROM"]
+    LO["Your PC only<br/>.env.local · backend/.env"]
+  end
+  GH["GitHub repo<br/>only .env.example templates"]
+  VE --> W[Website build]
+  RE --> A[API server]
+  A --> DB[(MongoDB)]
+  A --> AI[Groq / Gemini]
+  A --> EM[Resend]
+  W -->|calls| A
+  GH -. no secrets .-> W
+```
+
 ## Frontend (Vercel)
 
 Set in **Vercel → project → Settings → Environment Variables** (apply to Production, Preview and Development). After changing one, redeploy: **Deployments → ⋯ → Redeploy**.
@@ -52,6 +70,16 @@ With no AI keys, the chatbot still works using a built-in keyword search over yo
 | Admin panel → Profile | name, email, photo, links | Stored in MongoDB, not in code |
 
 ## If a key leaks
+
+```mermaid
+flowchart TD
+  L[Key leaked] --> N[Create new key at provider]
+  N --> D[Delete the old key]
+  D --> P[Paste new key in Render or Vercel]
+  P --> S[Save - service restarts]
+  S --> T[Test: chat, contact form, admin login]
+```
+
 
 1. Create a new key at the provider (Groq, Resend, Gemini) and delete the old one.
 2. Paste the new one in Render → Environment → Save.

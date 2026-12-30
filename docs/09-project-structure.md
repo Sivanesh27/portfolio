@@ -2,6 +2,15 @@
 
 [← API reference](08-api-reference.md) · [README](../README.md) · Next: [Local development →](10-local-development.md)
 
+
+```mermaid
+flowchart LR
+  R[repo root] --> FE["app/ + components/ + lib/<br/>Website - Vercel"]
+  R --> BE["backend/<br/>API - Render"]
+  R --> DOC["docs/<br/>Documentation"]
+  FE -->|imports ats.js| BE
+```
+
 ```
 portfolio/
 ├── app/                      Next.js pages (App Router)

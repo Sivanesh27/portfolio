@@ -4,6 +4,17 @@
 
 ## The DNS records
 
+```mermaid
+flowchart TD
+  D[sivaneshakumar.in<br/>Hostinger nameservers] --> A["A @ / CNAME www"] --> V[Vercel website]
+  D --> MX["MX @"] --> I[ImprovMX] --> G[Gmail]
+  D --> SPF["TXT @ v=spf1"] --> I
+  D --> DK["TXT resend._domainkey<br/>CNAME send / rsend"] --> R[Resend sending]
+  D --> DM["TXT _dmarc"] --> P[Email policy]
+  D --> GV["TXT google-site-verification"] --> SC[Search Console]
+```
+
+
 Edit them in **hpanel.hostinger.com → Domains → sivaneshakumar.in → Manage → DNS / Nameservers → DNS records**.
 The nameservers are Hostinger's (`aurora.dns-parking.com`, `nebula.dns-parking.com`).
 
