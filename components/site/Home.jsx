@@ -3,7 +3,6 @@
 import { useState } from 'react'
 import { usePortfolio, resumeHref } from '@/lib/api'
 import { ScrollProgress, PageBackdrop } from '@/components/site/effects'
-import { ClickSparks } from '@/components/site/fx'
 import { DNARail } from '@/components/site/bio'
 import Navbar from '@/components/site/Navbar'
 import Hero from '@/components/site/Hero'
@@ -21,7 +20,6 @@ export default function Home({ initialData = null }) {
   return (
     <main className="relative min-h-screen text-slate-900 overflow-x-clip">
       <PageBackdrop />
-      <ClickSparks />
       <ScrollProgress />
       <DNARail />
       <Navbar name={p.name} resumeUrl={resumeUrl} />
