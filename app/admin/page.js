@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   LogOut, ExternalLink, Save, Plus, Trash2, Copy, ChevronUp, ChevronDown, Loader2, Lock, Check, AlertTriangle,
-  User, FolderKanban, Briefcase, BookOpen, Wrench, GraduationCap, BarChart3, Trophy, Users, Feather, FileText, Settings, PenLine, Wand2, Inbox,
+  User, FolderKanban, Briefcase, BookOpen, Wrench, GraduationCap, BarChart3, Trophy, Users, Feather, FileText, Settings, PenLine, Wand2, Inbox, LineChart,
 } from 'lucide-react'
 import { api, API_URL, fileUrl } from '@/lib/api'
 import { colorFor } from '@/lib/theme'
@@ -16,11 +16,12 @@ import ResumeEditor from '@/components/admin/ResumeEditor'
 import BlogEditor from '@/components/admin/BlogEditor'
 import TailorResume from '@/components/admin/TailorResume'
 import Messages from '@/components/admin/Messages'
+import Stats from '@/components/admin/Stats'
 
 const TOKEN_KEY = 'portfolio-admin-token'
-const ICONS = { blog: PenLine, profile: User, projects: FolderKanban, experience: Briefcase, publications: BookOpen, skills: Wrench, education: GraduationCap, stats: BarChart3, achievements: Trophy, leadership: Users, books: Feather, resume: FileText, tailor: Wand2, messages: Inbox, account: Settings }
-const TABS = ['messages', ...Object.keys(SCHEMA), 'blog', 'resume', 'tailor', 'account']
-const tabLabel = (k) => SCHEMA[k]?.label || { blog: 'Blog', resume: 'Resume', tailor: 'Tailor resume', messages: 'Messages', account: 'Account' }[k]
+const ICONS = { blog: PenLine, profile: User, projects: FolderKanban, experience: Briefcase, publications: BookOpen, skills: Wrench, education: GraduationCap, stats: BarChart3, achievements: Trophy, leadership: Users, books: Feather, resume: FileText, tailor: Wand2, messages: Inbox, stats: LineChart, account: Settings }
+const TABS = ['stats', 'messages', ...Object.keys(SCHEMA), 'blog', 'resume', 'tailor', 'account']
+const tabLabel = (k) => SCHEMA[k]?.label || { blog: 'Blog', resume: 'Resume', tailor: 'Tailor resume', messages: 'Messages', stats: 'Stats', account: 'Account' }[k]
 
 export default function AdminPage() {
   const [token, setToken] = useState(null)
@@ -179,6 +180,7 @@ function Dashboard({ token, onLogout }) {
           )}
           {tab === 'blog' && <BlogEditor token={token} notify={notify} onAuthFail={authFail} />}
           {tab === 'resume' &&<ResumeEditor data={{ ...data, ...drafts }} token={token} notify={notify} onAuthFail={authFail} onChanged={(r) => setData((d) => ({ ...d, resume: r }))} />}
+          {tab === 'stats' && <Stats token={token} notify={notify} onAuthFail={authFail} />}
           {tab === 'messages' && <Messages token={token} notify={notify} onAuthFail={authFail} />}
           {tab === 'tailor' && <TailorResume data={{ ...data, ...drafts }} token={token} notify={notify} onAuthFail={authFail} />}
           {tab === 'account' && <Account token={token} notify={notify} onReset={load} onLogout={onLogout} />}

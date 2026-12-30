@@ -23,7 +23,7 @@ export default function LabView() {
   const [chat, setChat] = useState(false)
   const p = data.profile || {}
   return (
-    <main className="relative min-h-screen text-slate-900 overflow-x-clip">
+    <main id="main" className="relative min-h-screen text-slate-900 overflow-x-clip">
       <PageBackdrop />
       <ScrollProgress />
       <Navbar name={p.name} resumeUrl={resumeHref(data)} />

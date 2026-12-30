@@ -32,7 +32,7 @@ export default function BlogPostView({ slug, initialPost = null }) {
   const more = (all || []).filter((x) => x.slug !== slug).slice(0, 3)
 
   return (
-    <main className="relative min-h-screen bg-[#FAFAF8] text-slate-900 overflow-x-clip">
+    <main id="main" className="relative min-h-screen bg-[#FAFAF8] text-slate-900 overflow-x-clip">
       <ScrollProgress />
       <Navbar name={p.name} resumeUrl={resumeHref(data)} />
 

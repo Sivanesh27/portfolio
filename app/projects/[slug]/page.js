@@ -20,7 +20,8 @@ export async function generateMetadata({ params }) {
   const x = found.project
   const title = `${x.name}${x.subtitle ? `: ${x.subtitle}` : ''} | Case study`
   const description = clip(x.problem || x.description || x.details, 200)
-  const image = abs((x.images || [])[0]) || '/profile.jpeg'
+  const og = `/og?${new URLSearchParams({ title: x.name, tag: 'Case study', sub: x.subtitle || x.category || '' })}`
+  const image = abs((x.images || [])[0]) || og
   const url = `/projects/${params.slug}`
   return {
     title: { absolute: `${title} | Sivaneshakumar KS` },

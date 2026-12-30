@@ -200,7 +200,7 @@ export default function ChatWidget({ open, setOpen, profile = {} }) {
               <span aria-hidden="true" className="absolute -top-10 -right-6 w-32 h-32 rounded-full bg-white/15 blur-2xl pointer-events-none" />
               <div className="relative shrink-0">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={fileUrl(profile.photo) || '/profile.jpeg'} alt="" className="w-10 h-10 rounded-full object-cover object-top ring-2 ring-white/70" />
+                <img src={fileUrl(profile.photo) || '/profile.jpeg'} alt="" loading="lazy" decoding="async" className="w-10 h-10 rounded-full object-cover object-top ring-2 ring-white/70" />
                 <span aria-hidden="true" className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-white" />
               </div>
               <div className="relative flex-1 min-w-0">

@@ -602,7 +602,7 @@ export function ScrambleText({ text = '', className = '', duration = 900 }) {
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
   }, [inView, reduce, text, duration])
-  return <span ref={ref} className={className} aria-label={String(text)}><span aria-hidden>{out}</span></span>
+  return <span ref={ref} className={className}><span className="sr-only">{String(text)}</span><span aria-hidden>{out}</span></span>
 }
 
 /** Live clock for a timezone (defaults to India). Renders after mount to avoid hydration mismatch. */

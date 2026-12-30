@@ -10,6 +10,7 @@ export const metadata = {
     description: 'Real-time heartbeat detection and rhythm analysis, running entirely in your browser.',
     url: '/lab',
     type: 'website',
+    images: [{ url: '/og?title=Live%20ECG%20Lab&tag=Interactive%20demo&sub=Heartbeat%20detection%20running%20in%20your%20browser', alt: 'Live ECG Lab' }],
   },
 }
 

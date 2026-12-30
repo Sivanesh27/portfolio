@@ -5,6 +5,8 @@ import { motion, AnimatePresence, useScroll, useMotionValueEvent, useReducedMoti
 import { Menu, X, FileDown, ArrowUpRight } from 'lucide-react'
 import { usePathname } from 'next/navigation'
 import { Magnetic, EASE } from './effects'
+import ThemeToggle from './ThemeToggle'
+import SearchButton from './SearchButton'
 
 export const NAV = [
   { id: 'about', label: 'About' },
@@ -138,7 +140,9 @@ export default function Navbar({ name = '', resumeUrl = '/resume' }) {
             })}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-2">
+            <SearchButton />
+            <ThemeToggle />
             <Magnetic className="hidden sm:inline-block">
               <a
                 href={resumeUrl}

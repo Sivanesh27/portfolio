@@ -383,3 +383,54 @@ html { scrollbar-color: #A5B4FC #F1F5F9; scrollbar-width: thin; }
 .ecg-draw { stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: ecg-draw 6s linear infinite; }
 @keyframes ecg-draw { to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { .ecg-draw { animation: none; stroke-dashoffset: 0; } }
+
+/* ======================================================================
+   Dark mode. html.dark is set before paint (see layout.js) and toggled by
+   ThemeToggle. Remaps the light palette in one place, so components keep
+   plain Tailwind classes. Anything inside .keep-light is left untouched.
+   ====================================================================== */
+html.dark { color-scheme: dark; }
+html.dark body { background: #0B0F19 !important; color: #E6EAF2; }
+.dark :is([class*="bg-white"], [class*="hover:bg-white"]):not(.keep-light, .keep-light *, .resume-doc, .resume-doc *) { background-color: rgba(17, 24, 39, 0.78) !important; }
+.dark .bg-slate-50:not(.keep-light *) { background-color: #0F1626 !important; }
+.dark :is(.bg-slate-100, .hover\:bg-slate-100:hover, .bg-slate-200):not(.keep-light *) { background-color: #1A2235 !important; }
+.dark .bg-slate-300 { background-color: #2A3348 !important; }
+.dark .bg-slate-900:not(.keep-light *) { background-color: #6366F1 !important; border-color: #6366F1 !important; }
+.dark :is(.text-slate-900, .hover\:text-slate-900:hover):not(.keep-light *) { color: #EEF1F7 !important; }
+.dark .text-slate-800:not(.keep-light *) { color: #DCE1EA !important; }
+.dark .text-slate-700:not(.keep-light *) { color: #C5CCD8 !important; }
+.dark .text-slate-600:not(.keep-light *) { color: #A9B2C3 !important; }
+.dark .text-slate-500:not(.keep-light *) { color: #8E98AB !important; }
+.dark :is(.text-slate-400, .text-slate-300):not(.keep-light *) { color: #6F7A8E !important; }
+.dark :is(.border-slate-200, .border-slate-100, .border-slate-300, [class*="border-slate-200/"]):not(.keep-light *) { border-color: rgba(255, 255, 255, 0.09) !important; }
+.dark :is(.text-indigo-600, .text-indigo-500, .hover\:text-indigo-600:hover):not(.keep-light *) { color: #8B93FF !important; }
+.dark :is(.text-indigo-700, .text-indigo-800) { color: #A5B4FC !important; }
+.dark :is(.bg-indigo-50, [class*="bg-indigo-50/"], .hover\:bg-indigo-50:hover, .bg-indigo-100, .hover\:bg-indigo-100:hover) { background-color: rgba(99, 102, 241, 0.14) !important; }
+.dark :is(.border-indigo-100, .border-indigo-200, .hover\:border-indigo-300:hover) { border-color: rgba(129, 140, 248, 0.28) !important; }
+.dark :is(.text-emerald-700, .text-emerald-600) { color: #6EE7B7 !important; }
+.dark :is(.bg-emerald-50, [class*="bg-emerald-50/"]) { background-color: rgba(16, 185, 129, 0.12) !important; }
+.dark .border-emerald-200 { border-color: rgba(16, 185, 129, 0.3) !important; }
+.dark :is(.bg-amber-50) { background-color: rgba(245, 158, 11, 0.12) !important; }
+.dark :is(.text-amber-700, .text-amber-600) { color: #FCD34D !important; }
+.dark .border-amber-200 { border-color: rgba(245, 158, 11, 0.3) !important; }
+.dark :is(.bg-red-50) { background-color: rgba(239, 68, 68, 0.12) !important; }
+.dark :is(.text-red-700, .text-rose-600) { color: #FDA4AF !important; }
+.dark .border-red-100 { border-color: rgba(239, 68, 68, 0.3) !important; }
+.dark .placeholder\:text-slate-400::placeholder { color: #6F7A8E !important; }
+.dark .glass, .dark .glass-strong { background: rgba(17, 24, 39, 0.7) !important; border-color: rgba(255, 255, 255, 0.08) !important; box-shadow: 0 8px 30px -18px rgba(0, 0, 0, 0.6) !important; }
+.dark .tilt-card { background: #111827 !important; border-color: rgba(255, 255, 255, 0.08) !important; }
+.dark .grid-bg { background-image: linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px); }
+.dark .dot-grid { opacity: 0.12 !important; }
+.dark .text-gradient { background-image: linear-gradient(120deg, #818CF8 0%, #A78BFA 28%, #38BDF8 62%, #2DD4BF 100%); }
+.dark ::selection { background: rgba(139, 147, 255, 0.35); color: #fff; }
+.dark .backdrop-blob { opacity: 0.35; }
+
+/* ---------- Accessibility ---------- */
+.skip-link { position: fixed; left: 12px; top: -60px; z-index: 100; padding: 10px 16px; border-radius: 10px; background: #4F46E5; color: #fff; font-weight: 600; transition: top .2s; }
+.skip-link:focus { top: 12px; }
+:focus-visible { outline: 2.5px solid #6366F1; outline-offset: 2px; border-radius: 6px; }
+.dark :focus-visible { outline-color: #A5B4FC; }
+/* Hero name: CSS (not JS) so it animates from the very first paint. */
+@keyframes word-rise { from { transform: translateY(55%) rotate(3deg); } to { transform: none; } }
+.word-rise { animation: word-rise .9s cubic-bezier(.16,1,.3,1) both; }
+@media (prefers-reduced-motion: reduce) { .word-rise { animation: none; } }

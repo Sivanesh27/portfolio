@@ -24,6 +24,8 @@ export default function EcgLab() {
   const [playing, setPlaying] = useState(true)
   const [beat, setBeat] = useState(0)
   const [err, setErr] = useState('')
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
   const canvasRef = useRef(null)
   const fileRef = useRef(null)
   const headRef = useRef(0) // playback position in samples
@@ -156,7 +158,7 @@ export default function EcgLab() {
             <div className="flex gap-1 p-1 rounded-full bg-slate-100">
               {STAGES.map((s) => (
                 <button key={s.id} onClick={() => setStage(s.id)} title={s.hint}
-                  className={`px-3 py-1 rounded-full text-xs font-semibold transition ${stage === s.id ? 'bg-white text-slate-900 shadow' : 'text-slate-500 hover:text-slate-800'}`}>
+                  className={`px-3 py-1 rounded-full text-xs font-semibold transition ${stage === s.id ? 'bg-white text-slate-900 shadow' : 'text-slate-600 hover:text-slate-900'}`}>
                   {s.label}
                 </button>
               ))}
@@ -164,7 +166,7 @@ export default function EcgLab() {
             <div className="flex items-center gap-3">
               <span className="inline-flex items-center gap-1.5 text-sm font-bold text-rose-600">
                 <Heart key={beat} size={16} className="fill-rose-500 text-rose-500 animate-[heartbeat_.5s_ease-out]" />
-                {result.hr ? result.hr.toFixed(0) : '—'} <span className="text-xs font-medium text-slate-400">bpm</span>
+                {result.hr ? result.hr.toFixed(0) : '—'} <span className="text-xs font-medium text-slate-500">bpm</span>
               </span>
               <button onClick={() => setPlaying((p) => !p)} aria-label={playing ? 'Pause' : 'Play'} className="p-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700">
                 {playing ? <Pause size={14} /> : <Play size={14} />}
@@ -186,7 +188,7 @@ export default function EcgLab() {
 
         {/* Result */}
         <div className="space-y-4">
-          <div className={`rounded-3xl p-5 text-white shadow-lg bg-gradient-to-br ${TONES[result.tone]}`} aria-live="polite">
+          <div className={`keep-light rounded-3xl p-5 text-white shadow-lg bg-gradient-to-br ${TONES[result.tone]}`} aria-live="polite">
             <div className="text-[11px] uppercase tracking-[0.25em] opacity-80">Detected rhythm</div>
             <div className="mt-1.5 text-xl font-black leading-tight">{result.label}</div>
             {result.confidence > 0 && (
@@ -201,18 +203,18 @@ export default function EcgLab() {
             {stats.map((s) => (
               <div key={s.label} className="rounded-2xl border border-slate-200 bg-white/90 p-3.5">
                 <div className="flex items-center gap-1.5 text-xs text-slate-500"><s.icon size={13} />{s.label}</div>
-                <div className="mt-1 text-2xl font-black text-slate-900 tabular-nums">{s.value}<span className="ml-1 text-xs font-medium text-slate-400">{s.unit}</span></div>
+                <div className="mt-1 text-2xl font-black text-slate-900 tabular-nums">{s.value}<span className="ml-1 text-xs font-medium text-slate-500">{s.unit}</span></div>
               </div>
             ))}
           </div>
           <div className="rounded-2xl border border-slate-200 bg-white/90 p-3.5 text-xs text-slate-600 space-y-1.5">
-            <div className="flex items-center gap-2"><Cpu size={13} className="text-indigo-600" /> Analysed {result.samples.toLocaleString()} samples in <b>{result.ms.toFixed(1)} ms</b>, on your device</div>
-            <div className="flex items-center gap-2"><ShieldCheck size={13} className="text-emerald-600" /> Nothing is uploaded. All processing runs in your browser</div>
+            <div className="flex items-center gap-2"><Cpu size={13} className="text-indigo-600 shrink-0" /> <span>Analysed {result.samples} samples in <b>{mounted ? `${result.ms.toFixed(1)} ms` : '…'}</b>, on your device</span></div>
+            <div className="flex items-center gap-2"><ShieldCheck size={13} className="text-emerald-600 shrink-0" /> <span>Nothing is uploaded. All processing runs in your browser</span></div>
           </div>
         </div>
       </div>
 
-      <p className="flex items-start gap-2 text-xs text-slate-400">
+      <p className="flex items-start gap-2 text-xs text-slate-500">
         <Info size={13} className="mt-0.5 shrink-0" />
         Educational demo using synthetic ECGs and a classical Pan-Tompkins detector with rule-based rhythm analysis. Not a medical device and not for diagnosis.
       </p>

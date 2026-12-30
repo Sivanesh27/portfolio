@@ -14,7 +14,8 @@ export async function generateMetadata({ params }) {
   const title = post.title
   const description = (post.excerpt || strip(post.html)).slice(0, 200)
   const firstImg = String(post.html || '').match(/<img[^>]+src="([^"]+)"/i)?.[1]
-  const image = abs(post.cover || firstImg) || '/profile.jpeg'
+  const og = `/og?${new URLSearchParams({ title, tag: 'Blog', sub: (post.tags || []).slice(0, 4).join(' · ') })}`
+  const image = abs(post.cover || firstImg) || og
   const url = `/blog/${params.slug}`
 
   return {

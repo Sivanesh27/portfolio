@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { track } from '@/lib/track'
 import Link from 'next/link'
 import { ArrowLeft, ArrowRight, ExternalLink, Github, FileText, Target, Wrench, TrendingUp, Lightbulb, Layers, PlayCircle } from 'lucide-react'
 import { usePortfolio, resumeHref, fileUrl } from '@/lib/api'
@@ -47,6 +48,8 @@ export default function CaseStudyView({ slug, initialData = null }) {
   const [chat, setChat] = useState(false)
   const p = data.profile || {}
   const found = findProject(data.projects, slug)
+  const foundName = found?.project?.name
+  useEffect(() => { if (foundName) track({ type: 'project', slug }) }, [foundName, slug])
 
   if (!found) {
     return (
@@ -76,7 +79,7 @@ export default function CaseStudyView({ slug, initialData = null }) {
   ].filter(Boolean)
 
   return (
-    <main className="relative min-h-screen text-slate-900 overflow-x-clip">
+    <main id="main" className="relative min-h-screen text-slate-900 overflow-x-clip">
       <PageBackdrop />
       <ScrollProgress />
       <Navbar name={p.name} resumeUrl={resumeHref(data)} />

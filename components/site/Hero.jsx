@@ -63,14 +63,9 @@ export default function Hero({ profile = {}, stats = [], resumeUrl, onAsk }) {
             {p.name && <span className="sr-only">{p.name}</span>}
             {nameWords.map((w, i) => (
               <span key={`${w}-${i}`} aria-hidden className="word-jelly inline-block overflow-hidden align-bottom pb-[0.08em] mr-[0.22em] last:mr-0">
-                <motion.span
-                  className="inline-block text-gradient"
-                  initial={reduce ? { opacity: 0 } : { y: '110%', opacity: 0, rotate: 4 }}
-                  animate={reduce ? { opacity: 1 } : { y: '0%', opacity: 1, rotate: 0 }}
-                  transition={{ duration: reduce ? 0.3 : 0.9, delay: reduce ? 0 : 0.2 + i * 0.12, ease }}
-                >
+                <span className="inline-block text-gradient word-rise" style={{ animationDelay: `${0.1 + i * 0.12}s` }}>
                   {w}
-                </motion.span>
+                </span>
               </span>
             ))}
           </h1>
@@ -93,12 +88,11 @@ export default function Hero({ profile = {}, stats = [], resumeUrl, onAsk }) {
           </motion.div>
 
           {p.tagline && (
-            <motion.p
-              {...fadeUp(reduce, 0.65, 10)}
+            <p
               className="mt-4 text-slate-600 text-sm sm:text-base leading-relaxed max-w-xl mx-auto lg:mx-0"
             >
               {p.tagline}
-            </motion.p>
+            </p>
           )}
 
           <motion.div
@@ -213,7 +207,7 @@ export default function Hero({ profile = {}, stats = [], resumeUrl, onAsk }) {
             <div aria-hidden className="absolute -inset-[3px] rounded-full animate-spin-slow" style={{ background: 'conic-gradient(from 0deg, #4F46E5, #0284C7, #0D9488, #4F46E5)' }} />
             <div className="absolute inset-0 rounded-full overflow-hidden bg-[#FAFAF8] border-[6px] border-white shadow-xl">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={fileUrl(p.photo) || '/profile.jpeg'} alt={p.name || 'Profile photo'} className="w-full h-full object-cover object-top" />
+              <img src={fileUrl(p.photo) || '/profile.jpeg'} alt={p.name || 'Profile photo'} width="360" height="360" fetchPriority="high" decoding="async" className="w-full h-full object-cover object-top" />
             </div>
           </div>
 

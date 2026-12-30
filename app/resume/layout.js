@@ -1,3 +1,4 @@
+import ForceLight from '@/components/site/ForceLight'
 export const metadata = {
   title: 'Resume',
   description: 'Resume of Sivaneshakumar KS: Biomedical AI engineer, published researcher and full-stack developer.',
@@ -11,5 +12,5 @@ export const metadata = {
 }
 
 export default function ResumeLayout({ children }) {
-  return children
+  return (<><ForceLight />{children}</>)
 }

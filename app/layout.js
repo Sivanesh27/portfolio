@@ -2,6 +2,7 @@ import { Inter } from 'next/font/google'
 import './globals.css'
 import { SITE_URL, SERVER_API_URL, getPortfolio } from '@/lib/site'
 import Analytics from '@/components/site/Analytics'
+import Tracker from '@/components/site/Tracker'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
 
@@ -16,7 +17,6 @@ export const metadata = {
   keywords: ['Sivaneshakumar', 'Sivaneshakumar KS', 'Sivaneshakumar portfolio', 'K S Sivaneshakumar', 'biomedical engineering', 'healthcare AI', 'machine learning', 'medical imaging', 'full-stack developer', 'IEEE', 'portfolio'],
   authors: [{ name: 'Sivaneshakumar KS', url: SITE_URL }],
   creator: 'Sivaneshakumar KS',
-  alternates: { canonical: '/' },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 } },
   openGraph: {
     title: TITLE,
@@ -29,9 +29,17 @@ export const metadata = {
   },
   twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: ['/profile.jpeg'] },
   icons: { icon: '/favicon.svg' },
+  alternates: { canonical: '/', types: { 'application/rss+xml': [{ url: '/rss.xml', title: 'Sivaneshakumar KS — Blog' }] } },
 }
 
-export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#FAFAF8' }
+export const viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: [{ media: '(prefers-color-scheme: light)', color: '#FAFAF8' }, { media: '(prefers-color-scheme: dark)', color: '#0B0F19' }],
+}
+
+// Runs before first paint so dark mode never flashes light. Admin and the printable resume stay light.
+const THEME_INIT = `(function(){try{if(/^\\/(admin|resume)/.test(location.pathname))return;var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}})()`
 
 // Built from the admin-edited data, so profile changes reach Google too.
 function structuredData(data) {
@@ -71,10 +79,15 @@ function structuredData(data) {
 export default async function RootLayout({ children }) {
   const { data } = await getPortfolio()
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="en" className={inter.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
+      </head>
       <body className="font-sans antialiased bg-[#FAFAF8] text-slate-900" style={{ fontFamily: 'var(--font-inter), system-ui, sans-serif' }}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(data)).replace(/</g, '\\u003c') }} />
+        <a href="#main" className="skip-link">Skip to content</a>
         {children}
+        <Tracker />
         <Analytics />
       </body>
     </html>

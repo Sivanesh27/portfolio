@@ -28,7 +28,7 @@ export default function BlogIndex({ initialPosts = null }) {
   )
 
   return (
-    <main className="relative min-h-screen text-slate-900 overflow-x-clip">
+    <main id="main" className="relative min-h-screen text-slate-900 overflow-x-clip">
       <PageBackdrop />
       <ScrollProgress />
       <Navbar name={p.name} resumeUrl={resumeHref(data)} />

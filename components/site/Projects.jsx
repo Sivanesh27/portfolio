@@ -8,6 +8,7 @@ import { colorFor, alpha, iconFor } from '@/lib/theme'
 import { fileUrl } from '@/lib/api'
 import Link from 'next/link'
 import { projectSlug } from '@/lib/projects'
+import { track } from '@/lib/track'
 import { BookOpenText } from 'lucide-react'
 
 const INITIAL = 6
@@ -223,6 +224,8 @@ function ProjectModal({ p, onClose }) {
   const images = (p.images || []).filter(Boolean)
   const [idx, setIdx] = useState(0)
   const Icon = iconFor(p)
+
+  useEffect(() => { track({ type: 'project', slug: projectSlug(p) }) }, [p])
 
   useEffect(() => {
     const onKey = (e) => {
