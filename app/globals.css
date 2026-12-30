@@ -380,9 +380,6 @@ html { scrollbar-color: #A5B4FC #F1F5F9; scrollbar-width: thin; }
 }
 
 @keyframes heartbeat { 0% { transform: scale(1); } 30% { transform: scale(1.35); } 100% { transform: scale(1); } }
-.ecg-draw { stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: ecg-draw 6s linear infinite; }
-@keyframes ecg-draw { to { stroke-dashoffset: 0; } }
-@media (prefers-reduced-motion: reduce) { .ecg-draw { animation: none; stroke-dashoffset: 0; } }
 
 /* ======================================================================
    Dark mode. html.dark is set before paint (see layout.js) and toggled by

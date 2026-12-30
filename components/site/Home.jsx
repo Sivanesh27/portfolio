@@ -10,7 +10,6 @@ import Projects from '@/components/site/Projects'
 import { About, Experience, Research, Skills, Awards, Contact, Footer } from '@/components/site/Sections'
 import ChatWidget from '@/components/site/ChatWidget'
 import BlogSection from '@/components/site/BlogSection'
-import LabTeaser from '@/components/lab/LabTeaser'
 
 export default function Home({ initialData = null }) {
   const { data } = usePortfolio(initialData)
@@ -28,7 +27,6 @@ export default function Home({ initialData = null }) {
       <About profile={p} stats={data.stats} education={data.education} />
       <Experience experience={data.experience} />
       <Projects projects={data.projects} />
-      <LabTeaser />
       <Research publications={data.publications} />
       <Skills skills={data.skills} />
       <Awards achievements={data.achievements} leadership={data.leadership} books={data.books} />

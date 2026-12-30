@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import {
-  Search, FolderKanban, PenLine, Hash, FileDown, FlaskConical, Moon, Sun, Mail, Copy, CornerDownLeft, BookOpen,
+  Search, FolderKanban, PenLine, Hash, FileDown, Moon, Sun, Mail, Copy, CornerDownLeft, BookOpen,
 } from 'lucide-react'
 import { usePortfolio, resumeHref } from '@/lib/api'
 import { useBlogs } from '@/lib/blog'
@@ -62,7 +62,6 @@ export default function CommandPalette({ open, onClose }) {
       out.push({ group: 'Blog', icon: PenLine, title: b.title, sub: (b.tags || []).join(' · '), keywords: b.excerpt, run: () => go(`/blog/${b.slug}`) })
     }
     out.push(
-      { group: 'Pages', icon: FlaskConical, title: 'Live ECG lab', sub: 'Heartbeat detection in your browser', keywords: 'demo ecg heart', run: () => go('/lab') },
       { group: 'Pages', icon: BookOpen, title: 'All blog posts', run: () => go('/blog') },
       { group: 'Actions', icon: FileDown, title: 'Download resume', keywords: 'cv pdf', run: () => go(resumeHref(data) || '/resume') },
       { group: 'Actions', icon: dark ? Sun : Moon, title: dark ? 'Switch to light mode' : 'Switch to dark mode', keywords: 'theme dark light', run: () => { setTheme(!dark); onClose() } },

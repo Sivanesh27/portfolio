@@ -4,7 +4,7 @@ import { projectSlug } from '@/lib/projects'
 // Rebuilt at most once an hour so new blog posts and edits show up without a redeploy.
 export const revalidate = 3600
 
-// Real routes only: homepage, blog, resume, the live lab and one case-study page per project.
+// Real routes only: homepage, blog, resume and one case-study page per project.
 
 const validDate = (d) => {
   const t = d ? new Date(d) : null
@@ -37,7 +37,6 @@ export default async function sitemap() {
     { url: `${SITE_URL}/`, lastModified: newest(portfolio, latestPost) }, // homepage also lists recent posts
     { url: `${SITE_URL}/blog`, lastModified: latestPost },
     { url: `${SITE_URL}/resume`, lastModified: newest(resume, portfolio) }, // built from portfolio data
-    { url: `${SITE_URL}/lab`, lastModified: portfolio },
   ]
   // One case-study page per project.
   const { data } = await getPortfolio()
