@@ -24,8 +24,12 @@ export function FlowBackground() {
     const ctx = canvas?.getContext('2d')
     if (!ctx) return
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
-    let w = 0, h = 0, raf = 0, running = false, t = 0
+    // Weak devices / data-saver: skip entirely.
+    const conn = navigator.connection
+    if ((navigator.hardwareConcurrency || 8) <= 2 || conn?.saveData) return
+    const SCALE = 0.6 // render at 60% resolution; CSS stretches it (trails are soft anyway)
+    const FRAME_MS = 1000 / 30 // 30 fps is plenty for slow drifting trails
+    let w = 0, h = 0, raf = 0, running = false, t = 0, last = 0
     const mouse = { x: -9999, y: -9999, active: false }
     const waves = [] // { x, y, r, life }
     let parts = []
@@ -45,9 +49,9 @@ export function FlowBackground() {
 
     const resize = () => {
       w = window.innerWidth; h = window.innerHeight
-      canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr)
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      const target = Math.min(w < 768 ? 220 : 650, Math.floor((w * h) / 2600))
+      canvas.width = Math.floor(w * SCALE); canvas.height = Math.floor(h * SCALE)
+      ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0)
+      const target = Math.min(w < 768 ? 110 : 340, Math.floor((w * h) / 5000))
       parts = Array.from({ length: target }, () => spawn({}))
     }
 
@@ -61,18 +65,21 @@ export function FlowBackground() {
       )
     }
 
-    const frame = () => {
+    const frame = (now) => {
       if (!running) return
-      t += 0.012
+      raf = requestAnimationFrame(frame)
+      if (now - last < FRAME_MS) return
+      last = now
+      t += 0.024
       // fade old trails to transparent (keeps the backdrop blobs visible underneath)
       ctx.globalCompositeOperation = 'destination-out'
-      ctx.fillStyle = 'rgba(0,0,0,0.075)'
+      ctx.fillStyle = 'rgba(0,0,0,0.13)'
       ctx.fillRect(0, 0, w, h)
       ctx.globalCompositeOperation = 'source-over'
 
       for (let i = waves.length - 1; i >= 0; i--) {
         const wv = waves[i]
-        wv.r += 9; wv.life -= 0.02
+        wv.r += 18; wv.life -= 0.04
         if (wv.life <= 0) waves.splice(i, 1)
       }
 
@@ -97,8 +104,8 @@ export function FlowBackground() {
           if (band < 60) { const f = (1 - band / 60) * wv.life * 6; ax += (dx / d) * f; ay += (dy / d) * f }
         }
 
-        p.vx = p.vx * 0.86 + ax * 0.5
-        p.vy = p.vy * 0.86 + ay * 0.5
+        p.vx = p.vx * 0.86 + ax * 1.0
+        p.vy = p.vy * 0.86 + ay * 1.0
         const ox = p.x, oy = p.y
         p.x += p.vx; p.y += p.vy; p.life++
         if (p.life > p.max || p.x < -20 || p.x > w + 20 || p.y < -20 || p.y > h + 20) { spawn(p); continue }
@@ -111,7 +118,6 @@ export function FlowBackground() {
         ctx.strokeStyle = `rgba(${COLORS[b]},${b === 5 ? 0.45 : 0.32})`
         ctx.stroke(paths[b])
       }
-      raf = requestAnimationFrame(frame)
     }
 
     const start = () => { if (!running && !document.hidden) { running = true; raf = requestAnimationFrame(frame) } }
@@ -223,7 +229,7 @@ export function DotGlobe({ className = '' }) {
     if (!ctx) return
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
     let size = 0, raf = 0, running = false, visible = true
-    const N = window.innerWidth < 768 ? 240 : 420
+    const N = window.innerWidth < 768 ? 160 : 280
     const pts = []
     const golden = Math.PI * (3 - Math.sqrt(5))
     for (let i = 0; i < N; i++) {
@@ -259,13 +265,16 @@ export function DotGlobe({ className = '' }) {
         ctx.beginPath(); ctx.arc(px, py, rad, 0, Math.PI * 2); ctx.fill()
       }
     }
-    const frame = () => {
+    let lastG = 0
+    const frame = (now) => {
       if (!running) return
-      if (!drag) { ry += vy; vy += ((reduce ? 0 : 0.004) - vy) * 0.02 }
+      raf = requestAnimationFrame(frame)
+      if (now - lastG < 1000 / 40) return
+      lastG = now
+      if (!drag) { ry += vy * 1.5; vy += ((reduce ? 0 : 0.004) - vy) * 0.02 }
       tilt += (targetTilt - tilt) * 0.06
       pulse *= 0.92
       draw()
-      raf = requestAnimationFrame(frame)
     }
     const start = () => { if (!running && visible && !document.hidden) { running = true; raf = requestAnimationFrame(frame) } }
     const stop = () => { running = false; cancelAnimationFrame(raf) }

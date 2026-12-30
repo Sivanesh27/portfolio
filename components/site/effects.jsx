@@ -541,9 +541,9 @@ export function PageBackdrop() {
   const y2 = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 260])
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-      <motion.div style={{ y: y1 }} className="absolute -top-40 -left-32 h-[34rem] w-[34rem] rounded-full bg-indigo-300/25 blur-[110px] backdrop-blob" />
-      <motion.div style={{ y: y2 }} className="absolute top-1/3 -right-40 h-[30rem] w-[30rem] rounded-full bg-sky-300/20 blur-[110px] backdrop-blob [animation-delay:-6s]" />
-      <motion.div style={{ y: y1 }} className="absolute bottom-[-12rem] left-1/4 h-[28rem] w-[28rem] rounded-full bg-teal-300/20 blur-[110px] backdrop-blob [animation-delay:-12s]" />
+      <motion.div style={{ y: y1, background: 'radial-gradient(circle, rgba(165,180,252,0.45), transparent 68%)' }} className="absolute -top-40 -left-32 h-[34rem] w-[34rem] rounded-full backdrop-blob" />
+      <motion.div style={{ y: y2, background: 'radial-gradient(circle, rgba(125,211,252,0.38), transparent 68%)' }} className="absolute top-1/3 -right-40 h-[30rem] w-[30rem] rounded-full backdrop-blob [animation-delay:-6s]" />
+      <motion.div style={{ y: y1, background: 'radial-gradient(circle, rgba(94,234,212,0.36), transparent 68%)' }} className="absolute bottom-[-12rem] left-1/4 h-[28rem] w-[28rem] rounded-full backdrop-blob [animation-delay:-12s]" />
       <div className="absolute inset-0 dot-grid opacity-[0.35]" />
     </div>
   )
