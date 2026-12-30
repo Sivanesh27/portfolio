@@ -50,7 +50,7 @@ export default function ContactForm() {
             >
               <CheckCircle2 size={48} className="text-emerald-500" />
               <div className="text-xl font-bold text-slate-900">Message sent. Thank you!</div>
-              <p className="text-slate-500">I&apos;ll reply to your email soon.</p>
+              <p className="text-slate-500">A confirmation is on its way to your inbox (check spam if you don&apos;t see it). I&apos;ll reply soon.</p>
               <button type="button" onClick={() => setState('idle')} className="mt-2 text-sm font-medium text-indigo-600 hover:underline">Send another message</button>
             </motion.div>
           ) : (

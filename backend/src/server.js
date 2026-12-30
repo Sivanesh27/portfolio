@@ -492,6 +492,39 @@ async function sendNotification(m) {
   return false
 }
 
+/**
+ * "We got your message" email to the visitor. Only sent through Resend with MAIL_FROM on a verified
+ * domain (Resend's test sender can't email other people). Replies go to the owner's inbox.
+ */
+async function sendConfirmation(m) {
+  const from = process.env.MAIL_FROM
+  if (!process.env.RESEND_API_KEY || !from || /resend\.dev/i.test(from)) return false
+  let owner = 'Sivaneshakumar'
+  try { owner = (await Content.findById('profile').lean())?.value?.name || owner } catch {}
+  const first = escHtml(m.name.split(/\s+/)[0])
+  const site = process.env.SITE_URL || 'https://www.sivaneshakumar.in'
+  const replyTo = (from.match(/<([^>]+)>/)?.[1] || from).trim()
+  const subject = `Thanks for reaching out, ${m.name.split(/\s+/)[0]}. Your message was received`
+  const html = `<div style="font-family:Arial,sans-serif;font-size:15px;color:#0f172a;line-height:1.6;max-width:560px">
+    <p>Hi ${first},</p>
+    <p>Thank you for getting in touch. Your message has reached me, and I'll reply to this email address as soon as I can, usually within 2 to 3 days.</p>
+    <p style="margin:20px 0 6px;color:#64748b;font-size:13px">A copy of what you sent${m.subject ? `: <b>${escHtml(m.subject)}</b>` : ''}</p>
+    <div style="white-space:pre-wrap;padding:12px 14px;background:#f1f5f9;border-radius:8px;font-size:14px">${escHtml(m.message)}</div>
+    <p style="margin-top:20px">If you have anything to add, just reply to this email.</p>
+    <p>Best regards,<br><b>${escHtml(owner)}</b><br><a href="${site}" style="color:#4F46E5">${site.replace(/^https?:\/\//, '')}</a></p>
+    <p style="color:#94a3b8;font-size:12px;margin-top:24px">You're receiving this because this address was entered in the contact form on ${site.replace(/^https?:\/\//, '')}. If that wasn't you, you can ignore this email.</p></div>`
+  const text = `Hi ${m.name.split(/\s+/)[0]},\n\nThank you for getting in touch. Your message has reached me, and I'll reply to this email address as soon as I can, usually within 2 to 3 days.\n\nA copy of what you sent${m.subject ? ` (${m.subject})` : ''}:\n\n${m.message}\n\nIf you have anything to add, just reply to this email.\n\nBest regards,\n${owner}\n${site}`
+  try {
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from, to: [m.email], reply_to: replyTo, subject, html, text }),
+    })
+    if (!r.ok) throw new Error(`Resend ${r.status} ${(await r.text()).slice(0, 200)}`)
+    return true
+  } catch (e) { console.warn('confirmation email failed:', e.message); return false }
+}
+
 app.post('/api/messages', contactLimit, async (req, res, next) => {
   try {
     const b = req.body || {}
@@ -506,7 +539,7 @@ app.post('/api/messages', contactLimit, async (req, res, next) => {
     if (message.length < 10) return res.status(400).json({ error: 'Please write a slightly longer message.' })
     const m = await Message.create({ name, email, subject, message })
     res.json({ ok: true })
-    const emailed = await sendNotification(m)
+    const [emailed] = await Promise.all([sendNotification(m), sendConfirmation(m)])
     if (emailed) await Message.updateOne({ _id: m._id }, { emailed: true })
   } catch (e) { next(e) }
 })
